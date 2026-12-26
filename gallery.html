@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Preview ảnh dự án</title>
+<meta name="robots" content="noindex, nofollow">
+<style>
+  :root{
+    --bg:#0e1110; --panel:#161b19; --text:#eef2f0; --muted:#9aa7a1;
+    --accent:#1de9b6; --line:rgba(255,255,255,.09);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;min-height:100vh}
+  header{max-width:1440px;margin:0 auto;padding:34px 28px 18px;display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 28px}
+  .kicker{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+  h1{font-size:clamp(24px,3.4vw,38px);font-weight:650;line-height:1.15}
+  .meta{margin-left:auto;text-align:right;color:var(--muted);font-size:14px;line-height:1.6}
+  .meta b{color:var(--text);font-weight:600}
+  .hint{max-width:1440px;margin:0 auto;padding:0 28px 20px;color:var(--muted);font-size:14px}
+  main{max-width:1440px;margin:0 auto;padding:0 28px 48px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+  .card{position:relative;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel);cursor:zoom-in;aspect-ratio:4/3}
+  .card img{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .45s ease,transform .45s ease}
+  .card img.loaded{opacity:1}
+  .card:hover img{transform:scale(1.03)}
+  .card figcaption{position:absolute;left:0;right:0;bottom:0;padding:26px 14px 11px;font-size:13px;color:#fff;
+    background:linear-gradient(transparent,rgba(0,0,0,.68));display:flex;justify-content:space-between;gap:12px}
+  .card figcaption span:last-child{color:rgba(255,255,255,.72);white-space:nowrap}
+  .empty{border:1px dashed var(--line);border-radius:14px;padding:56px 24px;text-align:center;color:var(--muted);line-height:1.7}
+  footer{max-width:1440px;margin:0 auto;padding:0 28px 34px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:18px}
+
+  /* Lightbox */
+  .lightbox{position:fixed;inset:0;background:rgba(5,7,6,.96);display:none;z-index:50}
+  .lightbox.open{display:flex;flex-direction:column}
+  .lb-top{display:flex;align-items:center;gap:16px;padding:14px 20px;color:var(--muted);font-size:14px}
+  .lb-top .name{color:var(--text);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .lb-top .spacer{flex:1}
+  .lb-btn{background:rgba(255,255,255,.07);border:1px solid var(--line);color:var(--text);border-radius:999px;
+    width:42px;height:42px;font-size:19px;cursor:pointer;display:grid;place-items:center;flex:none}
+  .lb-btn:hover{background:rgba(255,255,255,.14)}
+  .lb-stage{flex:1;display:grid;place-items:center;padding:0 76px 26px;min-height:0;position:relative}
+  .lb-stage img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px;box-shadow:0 18px 60px rgba(0,0,0,.55)}
+  .lb-nav{position:absolute;top:50%;transform:translateY(-50%)}
+  .lb-prev{left:18px}.lb-next{right:18px}
+  .lb-loading{position:absolute;color:var(--muted);font-size:14px}
+  @media (max-width:640px){
+    header{padding:24px 16px 12px}.hint{padding:0 16px 16px}main{padding:0 16px 36px}
+    .grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:9px}
+    .meta{margin-left:0;text-align:left}
+    .lb-stage{padding:0 8px 18px}.lb-nav{top:auto;bottom:26px;transform:none}
+    .lb-prev{left:14px}.lb-next{right:14px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="kicker">Preview phương án</div>
+    <h1 id="title">Đang tải…</h1>
+  </div>
+  <div class="meta" id="meta"></div>
+</header>
+<p class="hint">Bấm vào ảnh để xem lớn (2K). Dùng phím ← → hoặc vuốt để chuyển ảnh, Esc để đóng.</p>
+<main><div class="grid" id="grid"></div></main>
+<footer id="footer"></footer>
+
+<div class="lightbox" id="lightbox" aria-hidden="true">
+  <div class="lb-top">
+    <span class="name" id="lbName"></span>
+    <span id="lbCount"></span>
+    <span class="spacer"></span>
+    <button class="lb-btn" id="lbClose" title="Đóng (Esc)">✕</button>
+  </div>
+  <div class="lb-stage" id="lbStage">
+    <div class="lb-loading" id="lbLoading">Đang tải ảnh 2K…</div>
+    <img id="lbImg" alt="">
+    <button class="lb-btn lb-nav lb-prev" id="lbPrev" title="Ảnh trước">‹</button>
+    <button class="lb-btn lb-nav lb-next" id="lbNext" title="Ảnh sau">›</button>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   CẤU HÌNH DỰ ÁN
+   Mỗi dự án một slug, link gửi khách: gallery.html?p=<slug>
+   - driveId: mã file trên Google Drive (thư mục chia sẻ "bất kỳ ai có link")
+   - Lưới ảnh tải bản thumbnail rộng 800px, xem lớn tải bản 2560px (2K).
+   - Không có nút tải bản gốc theo yêu cầu.
+   - Hết hạn: bỏ chia sẻ thư mục Drive là link ngừng hiển thị ảnh.
+   ============================================================ */
+const PROJECTS = {
+  "demo": {
+    title: "Dự án mẫu — phối cảnh kiến trúc",
+    client: "Khách hàng mẫu",
+    date: "26/12/2026",
+    expires: "25/01/2027",
+    images: [
+      { demo: "arch-villa-01", name: "01 — Phối cảnh tổng thể" },
+      { demo: "arch-villa-02", name: "02 — Mặt tiền chính" },
+      { demo: "arch-villa-03", name: "03 — Góc sân vườn" },
+      { demo: "arch-villa-04", name: "04 — Phòng khách" },
+      { demo: "arch-villa-05", name: "05 — Bếp & ăn" },
+      { demo: "arch-villa-06", name: "06 — Phòng ngủ chính" },
+      { demo: "arch-villa-07", name: "07 — Cầu thang" },
+      { demo: "arch-villa-08", name: "08 — Mặt đứng bên" },
+      { demo: "arch-villa-09", name: "09 — Cảnh đêm" },
+      { demo: "arch-villa-10", name: "10 — Sân thượng" },
+      { demo: "arch-villa-11", name: "11 — Chi tiết vật liệu" },
+      { demo: "arch-villa-12", name: "12 — Tổng thể từ trên cao" }
+    ]
+  }
+  /* Dự án thật thêm vào đây, ví dụ:
+  , "ten-du-an": {
+      title: "Tên dự án", client: "Tên khách", date: "dd/mm/yyyy", expires: "dd/mm/yyyy",
+      images: [ { driveId: "1AbC...", name: "01 — ..." }, ... ]
+    }
+  */
+};
+
+const THUMB_W = 800;    // lưới ảnh
+const LARGE_W = 2560;   // xem lớn 2K
+
+function imgUrl(item, width){
+  if (item.driveId) return "https://drive.google.com/thumbnail?id=" + item.driveId + "&sz=w" + width;
+  // Ảnh demo (chưa nối Drive): picsum theo seed, đúng tỉ lệ bề ngang yêu cầu
+  const h = Math.round(width * 0.625);
+  return "https://picsum.photos/seed/" + item.demo + "/" + width + "/" + h;
+}
+
+const slug = new URLSearchParams(location.search).get("p") || "demo";
+const project = PROJECTS[slug];
+const grid = document.getElementById("grid");
+
+if (!project) {
+  document.getElementById("title").textContent = "Không tìm thấy dự án";
+  grid.innerHTML = '<div class="empty">Link preview không đúng hoặc đợt preview đã kết thúc.<br>Vui lòng liên hệ lại để nhận link mới.</div>';
+} else {
+  document.title = project.title + " — Preview";
+  document.getElementById("title").textContent = project.title;
+  document.getElementById("meta").innerHTML =
+    (project.client ? "Khách hàng: <b>" + project.client + "</b><br>" : "") +
+    "Ngày gửi: <b>" + project.date + "</b> · " + project.images.length + " ảnh<br>" +
+    "Link xem đến: <b>" + project.expires + "</b>";
+  document.getElementById("footer").textContent =
+    "Ảnh preview phục vụ duyệt phương án. Bản gốc độ phân giải cao sẽ được bàn giao sau khi chốt phương án.";
+
+  project.images.forEach((item, i) => {
+    const fig = document.createElement("figure");
+    fig.className = "card";
+    const img = document.createElement("img");
+    img.loading = "lazy";
+    img.decoding = "async";
+    img.alt = item.name;
+    img.src = imgUrl(item, THUMB_W);
+    img.onload = () => img.classList.add("loaded");
+    const cap = document.createElement("figcaption");
+    cap.innerHTML = "<span></span><span>" + (i + 1) + "/" + project.images.length + "</span>";
+    cap.firstChild.textContent = item.name;
+    fig.append(img, cap);
+    fig.addEventListener("click", () => openLightbox(i));
+    grid.appendChild(fig);
+  });
+}
+
+/* ---------- Lightbox 2K ---------- */
+const lb = document.getElementById("lightbox");
+const lbImg = document.getElementById("lbImg");
+const lbLoading = document.getElementById("lbLoading");
+let current = 0;
+
+function show(i){
+  const n = project.images.length;
+  current = (i + n) % n;
+  const item = project.images[current];
+  document.getElementById("lbName").textContent = item.name;
+  document.getElementById("lbCount").textContent = (current + 1) + " / " + n + " · 2K";
+  lbLoading.style.display = "block";
+  lbImg.style.opacity = "0.25";
+  const pre = new Image();
+  pre.onload = () => { lbImg.src = pre.src; lbImg.alt = item.name; lbImg.style.opacity = "1"; lbLoading.style.display = "none"; };
+  pre.onerror = () => { lbLoading.textContent = "Không tải được ảnh, thử lại sau."; };
+  pre.src = imgUrl(item, LARGE_W);
+  // Tải trước ảnh kế tiếp cho mượt
+  const next = new Image();
+  next.src = imgUrl(project.images[(current + 1) % n], LARGE_W);
+}
+function openLightbox(i){ lb.classList.add("open"); lb.setAttribute("aria-hidden","false"); document.body.style.overflow = "hidden"; show(i); }
+function closeLightbox(){ lb.classList.remove("open"); lb.setAttribute("aria-hidden","true"); document.body.style.overflow = ""; }
+
+document.getElementById("lbClose").addEventListener("click", closeLightbox);
+document.getElementById("lbPrev").addEventListener("click", e => { e.stopPropagation(); show(current - 1); });
+document.getElementById("lbNext").addEventListener("click", e => { e.stopPropagation(); show(current + 1); });
+lb.addEventListener("click", e => { if (e.target === lb || e.target.id === "lbStage") closeLightbox(); });
+document.addEventListener("keydown", e => {
+  if (!lb.classList.contains("open")) return;
+  if (e.key === "Escape") closeLightbox();
+  if (e.key === "ArrowLeft") show(current - 1);
+  if (e.key === "ArrowRight") show(current + 1);
+});
+let touchX = null;
+lb.addEventListener("touchstart", e => { touchX = e.touches[0].clientX; }, { passive: true });
+lb.addEventListener("touchend", e => {
+  if (touchX === null) return;
+  const dx = e.changedTouches[0].clientX - touchX;
+  if (Math.abs(dx) > 48) show(current + (dx < 0 ? 1 : -1));
+  touchX = null;
+}, { passive: true });
+</script>
+</body>
+</html>
