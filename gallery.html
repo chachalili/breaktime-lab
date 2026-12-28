@@ -51,8 +51,12 @@
   .lb-btn{background:rgba(255,255,255,.07);border:1px solid var(--line);color:var(--text);border-radius:999px;
     width:42px;height:42px;font-size:19px;cursor:pointer;display:grid;place-items:center;flex:none}
   .lb-btn:hover{background:rgba(255,255,255,.14)}
-  .lb-stage{flex:1;display:grid;place-items:center;padding:0 76px 22px;min-height:0;position:relative}
-  .lb-stage img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px;box-shadow:0 18px 60px rgba(0,0,0,.55)}
+  .lb-stage{flex:1;display:grid;place-items:center;padding:0 76px 22px;min-height:0;position:relative;overflow:hidden;touch-action:none}
+  .lb-stage img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px;box-shadow:0 18px 60px rgba(0,0,0,.55);
+    cursor:zoom-in;user-select:none;-webkit-user-drag:none;will-change:transform}
+  .lb-stage.zoomed img{cursor:grab}
+  .lb-stage.dragging img{cursor:grabbing}
+  #lbZoom{color:var(--accent);min-width:52px}
   .lb-nav{position:absolute;top:50%;transform:translateY(-50%)}
   .lb-prev{left:18px}.lb-next{right:18px}
   .lb-loading{position:absolute;color:var(--muted);font-size:14px}
@@ -77,7 +81,7 @@
 <nav id="subnav"></nav>
 <main id="main"><div class="grid" id="grid"></div></main>
 <footer>
-  <span class="note">Bấm vào ảnh để xem lớn 2K · ← → chuyển ảnh · Esc đóng</span>
+  <span class="note">Bấm vào ảnh để xem lớn 2K · cuộn chuột để zoom, kéo để pan · ← → chuyển ảnh · Esc đóng</span>
   <span id="range"></span>
   <div class="pager">
     <button class="pbtn" id="prevPage">‹ Trước</button>
@@ -88,7 +92,7 @@
 
 <div class="lightbox" id="lightbox" aria-hidden="true">
   <div class="lb-top">
-    <span class="name" id="lbName"></span><span id="lbCount"></span><span class="spacer"></span>
+    <span class="name" id="lbName"></span><span id="lbCount"></span><span id="lbZoom"></span><span class="spacer"></span>
     <button class="lb-btn" id="lbClose" title="Đóng (Esc)">✕</button>
   </div>
   <div class="lb-stage" id="lbStage">
@@ -256,7 +260,79 @@ const lb = document.getElementById("lightbox");
 const lbImg = document.getElementById("lbImg");
 const lbLoading = document.getElementById("lbLoading");
 let current = 0;
+/* Zoom/pan: cuộn chuột zoom tại vị trí con trỏ, kéo để pan khi đã zoom,
+   nhấp đúp để zoom 2.5x/về 1x, chụm hai ngón trên cảm ứng. */
+const lbStage = document.getElementById("lbStage");
+let zoom = 1, panX = 0, panY = 0;
+function applyZoom(){
+  const maxX = Math.max(0, (lbImg.clientWidth * zoom - lbStage.clientWidth) / 2);
+  const maxY = Math.max(0, (lbImg.clientHeight * zoom - lbStage.clientHeight) / 2);
+  panX = Math.max(-maxX, Math.min(maxX, panX));
+  panY = Math.max(-maxY, Math.min(maxY, panY));
+  if (zoom <= 1) { zoom = 1; panX = 0; panY = 0; }
+  lbImg.style.transform = "translate(" + panX + "px," + panY + "px) scale(" + zoom + ")";
+  lbStage.classList.toggle("zoomed", zoom > 1);
+  document.getElementById("lbZoom").textContent = zoom > 1 ? Math.round(zoom * 100) + "%" : "";
+}
+function resetZoom(){ zoom = 1; panX = 0; panY = 0; applyZoom(); }
+function zoomAt(clientX, clientY, newZoom){
+  newZoom = Math.max(1, Math.min(6, newZoom));
+  const r = lbStage.getBoundingClientRect();
+  const cx = clientX - (r.left + r.width / 2), cy = clientY - (r.top + r.height / 2);
+  const px = (cx - panX) / zoom, py = (cy - panY) / zoom;
+  zoom = newZoom;
+  panX = cx - zoom * px; panY = cy - zoom * py;
+  applyZoom();
+}
+lbStage.addEventListener("wheel", e => {
+  e.preventDefault();
+  const delta = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY;
+  zoomAt(e.clientX, e.clientY, zoom * Math.exp(-delta * 0.0016));
+}, { passive: false });
+lbImg.addEventListener("dblclick", e => {
+  e.preventDefault();
+  if (zoom > 1) resetZoom(); else zoomAt(e.clientX, e.clientY, 2.5);
+});
+const pointers = new Map();
+let dragStart = null, pinchStart = null, dragged = false;
+lbStage.addEventListener("pointerdown", e => {
+  if (e.target.closest(".lb-btn")) return;
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  lbStage.setPointerCapture(e.pointerId);
+  dragged = false;
+  if (pointers.size === 1) dragStart = { x: e.clientX, y: e.clientY, panX, panY };
+  if (pointers.size === 2) {
+    const [a, b] = [...pointers.values()];
+    pinchStart = { dist: Math.hypot(a.x - b.x, a.y - b.y), zoom,
+                   mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 };
+  }
+});
+lbStage.addEventListener("pointermove", e => {
+  if (!pointers.has(e.pointerId)) return;
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pointers.size === 2 && pinchStart) {
+    const [a, b] = [...pointers.values()];
+    const dist = Math.hypot(a.x - b.x, a.y - b.y);
+    zoomAt((a.x + b.x) / 2, (a.y + b.y) / 2, pinchStart.zoom * dist / pinchStart.dist);
+    dragged = true;
+  } else if (pointers.size === 1 && dragStart && zoom > 1) {
+    panX = dragStart.panX + (e.clientX - dragStart.x);
+    panY = dragStart.panY + (e.clientY - dragStart.y);
+    if (Math.abs(e.clientX - dragStart.x) + Math.abs(e.clientY - dragStart.y) > 4) dragged = true;
+    lbStage.classList.add("dragging");
+    applyZoom();
+  }
+});
+const endPointer = e => {
+  pointers.delete(e.pointerId);
+  if (pointers.size < 2) pinchStart = null;
+  if (pointers.size === 0) { dragStart = null; lbStage.classList.remove("dragging"); }
+};
+lbStage.addEventListener("pointerup", endPointer);
+lbStage.addEventListener("pointercancel", endPointer);
+
 function show(i){
+  resetZoom();
   const n = view.length;
   current = (i + n) % n;
   const item = view[current];
@@ -277,7 +353,10 @@ function closeLightbox(){ lb.classList.remove("open"); lb.setAttribute("aria-hid
 document.getElementById("lbClose").onclick = closeLightbox;
 document.getElementById("lbPrev").onclick = e => { e.stopPropagation(); show(current - 1); };
 document.getElementById("lbNext").onclick = e => { e.stopPropagation(); show(current + 1); };
-lb.addEventListener("click", e => { if (e.target === lb || e.target.id === "lbStage") closeLightbox(); });
+lb.addEventListener("click", e => {
+  if (dragged) { dragged = false; return; }
+  if (zoom === 1 && (e.target === lb || e.target.id === "lbStage")) closeLightbox();
+});
 document.addEventListener("keydown", e => {
   if (lb.classList.contains("open")) {
     if (e.key === "Escape") closeLightbox();
@@ -291,7 +370,7 @@ document.addEventListener("keydown", e => {
 let touchX = null;
 lb.addEventListener("touchstart", e => { touchX = e.touches[0].clientX; }, { passive: true });
 lb.addEventListener("touchend", e => {
-  if (touchX === null) return;
+  if (touchX === null || zoom > 1) { touchX = null; return; }
   const dx = e.changedTouches[0].clientX - touchX;
   if (Math.abs(dx) > 48) show(current + (dx < 0 ? 1 : -1));
   touchX = null;
