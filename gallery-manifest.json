@@ -1,0 +1,15 @@
+{
+ "name": "Preview ảnh dự án",
+ "short_name": "Preview ảnh",
+ "display": "fullscreen",
+ "background_color": "#0e1110",
+ "theme_color": "#0e1110",
+ "icons": [
+  {
+   "src": "gallery-icon.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  }
+ ]
+}
