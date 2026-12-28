@@ -2,15 +2,22 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Preview ảnh dự án</title>
 <meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0e1110">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Preview ảnh">
+<link rel="manifest" href="gallery-manifest.json">
+<link rel="apple-touch-icon" href="gallery-icon.png">
 <style>
   :root{--bg:#0e1110;--panel:#161b19;--text:#eef2f0;--muted:#9aa7a1;--accent:#1de9b6;--line:rgba(255,255,255,.09)}
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{height:100%;overflow:hidden}
   body{background:var(--bg);color:var(--text);font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;
-       height:100dvh;display:flex;flex-direction:column}
+       height:100dvh;height:var(--vvh,100dvh);display:flex;flex-direction:column}
   header{flex:none;display:flex;align-items:center;gap:18px;padding:12px 20px 8px}
   .kicker{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--accent)}
   h1{font-size:clamp(18px,2.4vw,27px);font-weight:650;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -43,9 +50,19 @@
   .pbtn:disabled{opacity:.35;cursor:default}
   .pbtn:not(:disabled):hover{border-color:var(--accent);color:var(--accent)}
 
-  .lightbox{position:fixed;inset:0;background:rgba(5,7,6,.96);display:none;z-index:50}
+  .lightbox{position:fixed;inset:0;height:100dvh;height:var(--vvh,100dvh);background:#050706;display:none;z-index:50}
   .lightbox.open{display:flex;flex-direction:column}
-  .lb-top{display:flex;align-items:center;gap:16px;padding:12px 20px;color:var(--muted);font-size:14px}
+  .lightbox:fullscreen{height:100%}
+  .lb-top{display:flex;align-items:center;gap:16px;color:var(--muted);font-size:14px;
+    padding:max(12px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) 12px max(20px,env(safe-area-inset-left));
+    transition:opacity .35s ease}
+  .lightbox.ui-hidden .lb-top,.lightbox.ui-hidden .lb-nav,.lightbox.ui-hidden .lb-hint{opacity:0;pointer-events:none}
+  .lb-nav{transition:opacity .35s ease}
+  .lb-hint{position:absolute;left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom));
+    background:rgba(22,27,25,.92);border:1px solid var(--line);color:var(--muted);border-radius:999px;
+    padding:8px 16px;font-size:12.5px;white-space:nowrap;transition:opacity .35s ease;z-index:2}
+  .lb-hint b{color:var(--text)}
+  .lb-hint button{background:none;border:none;color:var(--accent);font-size:14px;margin-left:10px;cursor:pointer}
   .lb-top .name{color:var(--text);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .lb-top .spacer{flex:1}
   .lb-btn{background:rgba(255,255,255,.07);border:1px solid var(--line);color:var(--text);border-radius:999px;
@@ -93,6 +110,7 @@
 <div class="lightbox" id="lightbox" aria-hidden="true">
   <div class="lb-top">
     <span class="name" id="lbName"></span><span id="lbCount"></span><span id="lbZoom"></span><span class="spacer"></span>
+    <button class="lb-btn" id="lbFull" title="Toàn màn hình">⛶</button>
     <button class="lb-btn" id="lbClose" title="Đóng (Esc)">✕</button>
   </div>
   <div class="lb-stage" id="lbStage">
@@ -100,6 +118,7 @@
     <img id="lbImg" alt="">
     <button class="lb-btn lb-nav lb-prev" id="lbPrev" title="Ảnh trước">‹</button>
     <button class="lb-btn lb-nav lb-next" id="lbNext" title="Ảnh sau">›</button>
+    <div class="lb-hint" id="lbHint" style="display:none">iPhone: bấm <b>Chia sẻ → Thêm vào Màn hình chính</b> để xem toàn màn hình thật<button id="lbHintClose" title="Ẩn">✕</button></div>
   </div>
 </div>
 
@@ -364,8 +383,68 @@ function show(i){
   const next = new Image();
   next.src = imgUrl(view[(current + 1) % n], LARGE_W);
 }
-function openLightbox(i){ lb.classList.add("open"); lb.setAttribute("aria-hidden","false"); show(i); }
-function closeLightbox(){ lb.classList.remove("open"); lb.setAttribute("aria-hidden","true"); }
+/* Toàn màn hình khi xem ảnh:
+   - Android/iPad/PC: Fullscreen API thật, tự vào khi mở ảnh trên thiết bị cảm ứng.
+   - iPhone: Safari/Chrome không cho web ép fullscreen (chỉ video), nên dùng
+     pseudo-fullscreen phủ kín vùng nhìn thấy + tự ẩn thanh điều khiển;
+     mở từ icon Màn hình chính (standalone) thì full thật, không còn thanh trình duyệt. */
+const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+              (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const isStandalone = window.matchMedia("(display-mode: standalone)").matches ||
+                     window.matchMedia("(display-mode: fullscreen)").matches ||
+                     navigator.standalone === true;
+function enterFullscreen(){
+  const el = lb;
+  const req = el.requestFullscreen || el.webkitRequestFullscreen;
+  if (req && !document.fullscreenElement) {
+    try { const p = req.call(el, { navigationUI: "hide" }); if (p && p.catch) p.catch(() => {}); }
+    catch (e) { try { req.call(el); } catch (e2) {} }
+  }
+}
+function exitFullscreen(){
+  if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+}
+document.getElementById("lbFull").onclick = e => {
+  e.stopPropagation();
+  if (document.fullscreenElement) exitFullscreen(); else enterFullscreen();
+  pokeUI();
+};
+let uiTimer = null;
+function pokeUI(){
+  lb.classList.remove("ui-hidden");
+  clearTimeout(uiTimer);
+  uiTimer = setTimeout(() => { if (lb.classList.contains("open")) lb.classList.add("ui-hidden"); }, 2800);
+}
+["pointerdown", "pointermove", "wheel", "touchstart"].forEach(ev =>
+  lb.addEventListener(ev, pokeUI, { passive: true }));
+if (isIOS && !isStandalone && /iPhone/.test(navigator.userAgent)) {
+  const hint = document.getElementById("lbHint");
+  if (!sessionStorage.getItem("lbHintOff")) hint.style.display = "block";
+  document.getElementById("lbHintClose").onclick = e => {
+    e.stopPropagation(); hint.style.display = "none"; sessionStorage.setItem("lbHintOff", "1");
+  };
+}
+/* Đồng bộ chiều cao thật của vùng nhìn thấy (thanh Safari co/giãn) */
+function syncViewport(){
+  const h = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+  document.documentElement.style.setProperty("--vvh", h + "px");
+  if (project) renderGrid();
+}
+if (window.visualViewport) {
+  window.visualViewport.addEventListener("resize", syncViewport);
+}
+syncViewport();
+
+function openLightbox(i){
+  lb.classList.add("open"); lb.setAttribute("aria-hidden","false");
+  if (window.matchMedia("(pointer: coarse)").matches) enterFullscreen();
+  pokeUI();
+  show(i);
+}
+function closeLightbox(){
+  lb.classList.remove("open"); lb.setAttribute("aria-hidden","true");
+  exitFullscreen();
+}
 document.getElementById("lbClose").onclick = closeLightbox;
 document.getElementById("lbPrev").onclick = e => { e.stopPropagation(); show(current - 1); };
 document.getElementById("lbNext").onclick = e => { e.stopPropagation(); show(current + 1); };
