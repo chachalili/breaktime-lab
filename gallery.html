@@ -81,7 +81,7 @@
 <nav id="subnav"></nav>
 <main id="main"><div class="grid" id="grid"></div></main>
 <footer>
-  <span class="note">Bấm vào ảnh để xem lớn 2K · cuộn chuột để zoom, kéo để pan · ← → chuyển ảnh · Esc đóng</span>
+  <span class="note">Bấm vào ảnh để xem lớn (2K hiện ngay, tự nâng 4K) · cuộn chuột để zoom, kéo để pan · ← → chuyển ảnh · Esc đóng</span>
   <span id="range"></span>
   <div class="pager">
     <button class="pbtn" id="prevPage">‹ Trước</button>
@@ -113,7 +113,7 @@
    ============================================================ */
 const PROJECTS = {"xuan-phuong-exterior": {"title": "MKT Visuals — Xuân Phương · Exterior", "date": "28/12/2026", "categories": [{"label": "Exterior v1", "images": [{"driveId": "1E-PxjqWfnJS5ZSumozC4lN9bEg8zT9k-", "name": "Tong the - ngay - 01 copy.jpg", "group": ""}, {"driveId": "13YhCMNrmT1q5DvrdD459ldj_2wYO9TkC", "name": "Tong the - ngay - 02 copy.jpg", "group": ""}, {"driveId": "1dmO8MnMVNDdu4gxxLCc-BPxdUYZkd4tU", "name": "can canh - 01 copy.jpg", "group": ""}, {"driveId": "1jvbXoDbWfecE2GKXNdNdfBtC5AamUbes", "name": "can canh - 02 copy.jpg", "group": ""}, {"driveId": "1WKclD917Pfn3d0eEycnkYEqSjLrQQPTU", "name": "can canh - 03 copy.jpg", "group": ""}, {"driveId": "1iIR_47PL03P_vb7sSAQoBLuEVBA3ufXY", "name": "can canh - 04_1 copy.jpg", "group": ""}, {"driveId": "1wuzt9iX01hRNHCYPRBNzLYiVuU1uqYD8", "name": "can canh - 04_2 copy.jpg", "group": ""}, {"driveId": "1RvvamU7wZjAyF-wmRxVX0jMQ3sflM5rA", "name": "goc - 01 copy.jpg", "group": ""}, {"driveId": "1OyzPU7XL7smY-ddlRbg5RQ8xhq12MAgI", "name": "goc - 02 copy.jpg", "group": ""}, {"driveId": "13Ysn6dOBpO_YCVwEO51wTJT2l66Ltgdz", "name": "goc - 03_1 copy.jpg", "group": ""}, {"driveId": "1-A_f8We1_eD8Bdu3YbChx8wkrAaYPUDv", "name": "goc - 03_2 copy.jpg", "group": ""}, {"driveId": "1EFSdpmQkCtYev7xqRHpnP2mIIq1AxUaB", "name": "tong the - dem - 01 copy.jpg", "group": ""}, {"driveId": "1g5dRRSZMvnzcQJ2Dbqxzvu_ZJzSVkxaX", "name": "tong the - dem - 02 copy.jpg", "group": ""}, {"driveId": "1yDyuSXwrhrVmB9a1h8hWBdDRmLwtFqPy", "name": "tong the - ngay - 03 copy.jpg", "group": ""}, {"driveId": "1n3J4G0eDG7KF18BsXpl615G_4YGmw2Vj", "name": "tong the - ngay - 04_1 copy.jpg", "group": ""}, {"driveId": "12fZZv2kItQ8l1VUE44zA36bfMRAHqQ66", "name": "tong the - ngay - 04_2 copy.jpg", "group": ""}]}, {"label": "Exterior v2 - darker", "images": [{"driveId": "1ulElamRtDcO3Gxnsc0KxUne7n5RBBrMF", "name": "Tong the - ngay - 01 copy.jpg", "group": ""}, {"driveId": "1tJMdzBGZ0MV1IWgWah60BT81wu9zdtJR", "name": "Tong the - ngay - 02 copy.jpg", "group": ""}, {"driveId": "1mxLpcLdpiuXDVk4o4uGhhXwWNPeyiRto", "name": "can canh - 01 copy.jpg", "group": ""}, {"driveId": "1zk8JiS5fb3peVKYec8n0_7rjnY7XePrx", "name": "can canh - 02 copy.jpg", "group": ""}, {"driveId": "1ytn8dWRo5ge2Jbwl03ygpmDpyTEckF-Z", "name": "can canh - 03 copy.jpg", "group": ""}, {"driveId": "1m9F3ML6MFO-4o1Zj6aH16Bl2CZq2IBxn", "name": "can canh - 04_1 copy.jpg", "group": ""}, {"driveId": "1_MvId-qe7IRT_NcOeaeI1zRXQFVUhBLa", "name": "can canh - 04_2 copy.jpg", "group": ""}, {"driveId": "1rGVZgRqXf-ms9ycLrm6GsYWQ4OD2Dc75", "name": "goc - 01 copy.jpg", "group": ""}, {"driveId": "1VnsdEZ3P9abtirJRqsQd4VV8mMoU9I6e", "name": "goc - 01b copy.jpg", "group": ""}, {"driveId": "1a3biEBkkRKAqifStHYU8KaSvBQo-StJ8", "name": "goc - 02 copy.jpg", "group": ""}, {"driveId": "1QL6AS18K_d_8SfBwO6Yv1R5Vfju_YTUh", "name": "goc - 02b copy.jpg", "group": ""}, {"driveId": "1R39Aw1l3XJC5AyhisRBOvdF09HE6VI5o", "name": "goc - 03_1 copy.jpg", "group": ""}, {"driveId": "1U3oIb2r3nmQLOssMxTpcPjgZ688KVqoh", "name": "goc - 03_2 copy.jpg", "group": ""}, {"driveId": "11jNUsG2ToO6cAjVB3M2tHwE-wDHZBcpj", "name": "tong the - dem - 01 copy.jpg", "group": ""}, {"driveId": "14KyFqd3UQ089OlgISKLyVyhoSc1mi0rb", "name": "tong the - dem - 02 copy.jpg", "group": ""}, {"driveId": "1cZEPnN0LFYms4wPkZV1EU4jHBZPJPRXZ", "name": "tong the - ngay - 03 copy.jpg", "group": ""}, {"driveId": "10FFbPgP8aZcaoHjSOkO0kP6Ufw-9cHP4", "name": "tong the - ngay - 04 copy.jpg", "group": ""}]}]}, "demo": {"title": "Dự án mẫu — phối cảnh kiến trúc", "client": "Khách hàng mẫu", "date": "26/12/2026", "expires": "25/01/2027", "categories": [{"label": "Phối cảnh", "images": [{"demo": "arch-villa-01", "name": "01 — Phối cảnh tổng thể", "group": ""}, {"demo": "arch-villa-02", "name": "02 — Mặt tiền chính", "group": ""}, {"demo": "arch-villa-03", "name": "03 — Góc sân vườn", "group": ""}, {"demo": "arch-villa-04", "name": "04 — Phòng khách", "group": ""}, {"demo": "arch-villa-05", "name": "05 — Bếp & ăn", "group": ""}, {"demo": "arch-villa-06", "name": "06 — Phòng ngủ chính", "group": ""}, {"demo": "arch-villa-07", "name": "07 — Cầu thang", "group": ""}, {"demo": "arch-villa-08", "name": "08 — Mặt đứng bên", "group": ""}, {"demo": "arch-villa-09", "name": "09 — Cảnh đêm", "group": ""}, {"demo": "arch-villa-10", "name": "10 — Sân thượng", "group": ""}, {"demo": "arch-villa-11", "name": "11 — Chi tiết vật liệu", "group": ""}, {"demo": "arch-villa-12", "name": "12 — Tổng thể từ trên cao", "group": ""}]}]}};
 
-const THUMB_W = 800, LARGE_W = 2560;
+const THUMB_W = 800, LARGE_W = 2560, XL_W = 3840; /* xem lớn: hiện 2K trước, nền tải 4K rồi thay vào */
 function imgUrl(item, width){
   if (item.driveId) return "https://drive.google.com/thumbnail?id=" + item.driveId + "&sz=w" + width;
   const h = Math.round(width * 0.625);
@@ -259,7 +259,7 @@ if (!project) {
 const lb = document.getElementById("lightbox");
 const lbImg = document.getElementById("lbImg");
 const lbLoading = document.getElementById("lbLoading");
-let current = 0;
+let current = 0, showToken = 0;
 /* Zoom/pan: cuộn chuột zoom tại vị trí con trỏ, kéo để pan khi đã zoom,
    nhấp đúp để zoom 2.5x/về 1x, chụm hai ngón trên cảm ứng. */
 const lbStage = document.getElementById("lbStage");
@@ -338,12 +338,28 @@ function show(i){
   const item = view[current];
   document.getElementById("lbName").textContent =
     (item.group ? item.group + " · " : "") + item.name.replace(/\.(jpe?g|png|webp)$/i, "");
-  document.getElementById("lbCount").textContent = (current + 1) + " / " + n + " · 2K";
-  lbLoading.style.display = "block"; lbLoading.textContent = "Đang tải ảnh 2K…";
+  const countEl = document.getElementById("lbCount");
+  countEl.textContent = (current + 1) + " / " + n + " · 2K";
+  lbLoading.style.display = "block"; lbLoading.textContent = "Đang tải ảnh…";
   lbImg.style.opacity = "0.25";
+  const token = ++showToken;
+  /* Tầng 1: 2K hiện ngay cho nhanh. Tầng 2: 4K tải nền, xong thay vào
+     (giữ nguyên zoom/pan vì cùng kích thước hiển thị) để zoom vẫn nét. */
   const pre = new Image();
-  pre.onload = () => { lbImg.src = pre.src; lbImg.alt = item.name; lbImg.style.opacity = "1"; lbLoading.style.display = "none"; };
-  pre.onerror = () => { lbLoading.textContent = "Không tải được ảnh, thử lại sau."; };
+  pre.onload = () => {
+    if (token !== showToken) return;
+    lbImg.src = pre.src; lbImg.alt = item.name; lbImg.style.opacity = "1"; lbLoading.style.display = "none";
+    countEl.textContent = (current + 1) + " / " + n + " · 2K → 4K…";
+    const xl = new Image();
+    xl.onload = () => {
+      if (token !== showToken) return;
+      lbImg.src = xl.src;
+      countEl.textContent = (current + 1) + " / " + n + " · 4K";
+    };
+    xl.onerror = () => { if (token === showToken) countEl.textContent = (current + 1) + " / " + n + " · 2K"; };
+    xl.src = imgUrl(item, XL_W);
+  };
+  pre.onerror = () => { if (token === showToken) lbLoading.textContent = "Không tải được ảnh, thử lại sau."; };
   pre.src = imgUrl(item, LARGE_W);
   const next = new Image();
   next.src = imgUrl(view[(current + 1) % n], LARGE_W);
