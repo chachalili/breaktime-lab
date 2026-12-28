@@ -6,70 +6,89 @@
 <title>Preview ảnh dự án</title>
 <meta name="robots" content="noindex, nofollow">
 <style>
-  :root{
-    --bg:#0e1110; --panel:#161b19; --text:#eef2f0; --muted:#9aa7a1;
-    --accent:#1de9b6; --line:rgba(255,255,255,.09);
-  }
+  :root{--bg:#0e1110;--panel:#161b19;--text:#eef2f0;--muted:#9aa7a1;--accent:#1de9b6;--line:rgba(255,255,255,.09)}
   *{box-sizing:border-box;margin:0;padding:0}
-  body{background:var(--bg);color:var(--text);font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;min-height:100vh}
-  header{max-width:1440px;margin:0 auto;padding:34px 28px 18px;display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 28px}
-  .kicker{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
-  h1{font-size:clamp(24px,3.4vw,38px);font-weight:650;line-height:1.15}
-  .meta{margin-left:auto;text-align:right;color:var(--muted);font-size:14px;line-height:1.6}
+  html,body{height:100%;overflow:hidden}
+  body{background:var(--bg);color:var(--text);font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+       height:100dvh;display:flex;flex-direction:column}
+  header{flex:none;display:flex;align-items:center;gap:18px;padding:12px 20px 8px}
+  .kicker{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--accent)}
+  h1{font-size:clamp(18px,2.4vw,27px);font-weight:650;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .meta{margin-left:auto;text-align:right;color:var(--muted);font-size:12.5px;line-height:1.5;white-space:nowrap}
   .meta b{color:var(--text);font-weight:600}
-  .hint{max-width:1440px;margin:0 auto;padding:0 28px 20px;color:var(--muted);font-size:14px}
-  main{max-width:1440px;margin:0 auto;padding:0 28px 48px}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
-  .card{position:relative;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel);cursor:zoom-in;aspect-ratio:4/3}
-  .card img{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .45s ease,transform .45s ease}
+  nav{flex:none;display:flex;gap:8px;padding:4px 20px;overflow-x:auto;scrollbar-width:none}
+  nav::-webkit-scrollbar{display:none}
+  .tab{flex:none;background:var(--panel);border:1px solid var(--line);color:var(--muted);border-radius:999px;
+       padding:7px 14px;font-size:13px;cursor:pointer;font-family:inherit}
+  .tab:hover{color:var(--text)}
+  .tab.active{background:var(--accent);border-color:var(--accent);color:#06251c;font-weight:650}
+  .tab .n{opacity:.65;font-size:11.5px;margin-left:5px}
+  #subnav{padding-top:2px;padding-bottom:2px}
+  #subnav .tab{padding:4px 11px;font-size:12px;background:transparent}
+  #subnav .tab.active{background:rgba(29,233,182,.16);color:var(--accent);border-color:rgba(29,233,182,.45);font-weight:600}
+  main{flex:1;min-height:0;padding:8px 20px}
+  .grid{display:grid;gap:10px;height:100%}
+  .card{position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel);cursor:zoom-in;min-height:0;min-width:0}
+  .card img{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .4s ease}
   .card img.loaded{opacity:1}
-  .card:hover img{transform:scale(1.03)}
-  .card figcaption{position:absolute;left:0;right:0;bottom:0;padding:26px 14px 11px;font-size:13px;color:#fff;
-    background:linear-gradient(transparent,rgba(0,0,0,.68));display:flex;justify-content:space-between;gap:12px}
-  .card figcaption span:last-child{color:rgba(255,255,255,.72);white-space:nowrap}
-  .empty{border:1px dashed var(--line);border-radius:14px;padding:56px 24px;text-align:center;color:var(--muted);line-height:1.7}
-  footer{max-width:1440px;margin:0 auto;padding:0 28px 34px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:18px}
+  .card figcaption{position:absolute;left:0;right:0;bottom:0;padding:22px 11px 8px;font-size:12px;color:#fff;
+    background:linear-gradient(transparent,rgba(0,0,0,.7));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .card figcaption .g{color:rgba(255,255,255,.65)}
+  .empty{height:100%;border:1px dashed var(--line);border-radius:12px;display:grid;place-items:center;
+    text-align:center;color:var(--muted);line-height:1.7;padding:24px}
+  footer{flex:none;display:flex;align-items:center;gap:14px;padding:6px 20px 12px;color:var(--muted);font-size:12.5px}
+  .pager{margin-left:auto;display:flex;align-items:center;gap:10px}
+  .pbtn{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:999px;
+    padding:6px 16px;font-size:13px;cursor:pointer;font-family:inherit}
+  .pbtn:disabled{opacity:.35;cursor:default}
+  .pbtn:not(:disabled):hover{border-color:var(--accent);color:var(--accent)}
 
-  /* Lightbox */
   .lightbox{position:fixed;inset:0;background:rgba(5,7,6,.96);display:none;z-index:50}
   .lightbox.open{display:flex;flex-direction:column}
-  .lb-top{display:flex;align-items:center;gap:16px;padding:14px 20px;color:var(--muted);font-size:14px}
+  .lb-top{display:flex;align-items:center;gap:16px;padding:12px 20px;color:var(--muted);font-size:14px}
   .lb-top .name{color:var(--text);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .lb-top .spacer{flex:1}
   .lb-btn{background:rgba(255,255,255,.07);border:1px solid var(--line);color:var(--text);border-radius:999px;
     width:42px;height:42px;font-size:19px;cursor:pointer;display:grid;place-items:center;flex:none}
   .lb-btn:hover{background:rgba(255,255,255,.14)}
-  .lb-stage{flex:1;display:grid;place-items:center;padding:0 76px 26px;min-height:0;position:relative}
+  .lb-stage{flex:1;display:grid;place-items:center;padding:0 76px 22px;min-height:0;position:relative}
   .lb-stage img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px;box-shadow:0 18px 60px rgba(0,0,0,.55)}
   .lb-nav{position:absolute;top:50%;transform:translateY(-50%)}
   .lb-prev{left:18px}.lb-next{right:18px}
   .lb-loading{position:absolute;color:var(--muted);font-size:14px}
   @media (max-width:640px){
-    header{padding:24px 16px 12px}.hint{padding:0 16px 16px}main{padding:0 16px 36px}
-    .grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:9px}
-    .meta{margin-left:0;text-align:left}
-    .lb-stage{padding:0 8px 18px}.lb-nav{top:auto;bottom:26px;transform:none}
+    header{padding:10px 14px 4px}.meta{display:none}
+    nav{padding:4px 14px}main{padding:6px 14px}footer{padding:4px 14px 10px}
+    footer .note{display:none}
+    .lb-stage{padding:0 8px 16px}.lb-nav{top:auto;bottom:24px;transform:none}
     .lb-prev{left:14px}.lb-next{right:14px}
   }
 </style>
 </head>
 <body>
 <header>
-  <div>
+  <div style="min-width:0">
     <div class="kicker">Preview phương án</div>
     <h1 id="title">Đang tải…</h1>
   </div>
   <div class="meta" id="meta"></div>
 </header>
-<p class="hint">Bấm vào ảnh để xem lớn (2K). Dùng phím ← → hoặc vuốt để chuyển ảnh, Esc để đóng.</p>
-<main><div class="grid" id="grid"></div></main>
-<footer id="footer"></footer>
+<nav id="tabs"></nav>
+<nav id="subnav"></nav>
+<main id="main"><div class="grid" id="grid"></div></main>
+<footer>
+  <span class="note">Bấm vào ảnh để xem lớn 2K · ← → chuyển ảnh · Esc đóng</span>
+  <span id="range"></span>
+  <div class="pager">
+    <button class="pbtn" id="prevPage">‹ Trước</button>
+    <span id="pageInfo"></span>
+    <button class="pbtn" id="nextPage">Sau ›</button>
+  </div>
+</footer>
 
 <div class="lightbox" id="lightbox" aria-hidden="true">
   <div class="lb-top">
-    <span class="name" id="lbName"></span>
-    <span id="lbCount"></span>
-    <span class="spacer"></span>
+    <span class="name" id="lbName"></span><span id="lbCount"></span><span class="spacer"></span>
     <button class="lb-btn" id="lbClose" title="Đóng (Esc)">✕</button>
   </div>
   <div class="lb-stage" id="lbStage">
@@ -82,48 +101,17 @@
 
 <script>
 /* ============================================================
-   CẤU HÌNH DỰ ÁN
-   Mỗi dự án một slug, link gửi khách: gallery.html?p=<slug>
-   - driveId: mã file trên Google Drive (thư mục chia sẻ "bất kỳ ai có link")
-   - Lưới ảnh tải bản thumbnail rộng 800px, xem lớn tải bản 2560px (2K).
-   - Không có nút tải bản gốc theo yêu cầu.
-   - Hết hạn: bỏ chia sẻ thư mục Drive là link ngừng hiển thị ảnh.
+   CẤU HÌNH DỰ ÁN — link gửi khách: gallery.html?p=<slug>
+   categories[].images[]: { driveId, name, group }
+   Lưới: thumbnail Drive 800px · Xem lớn: 2560px (2K) · Không nút tải gốc.
+   Giao diện luôn fit đúng 1 màn hình, không scroll trang:
+   lưới tự tính số cột/hàng theo kích thước cửa sổ, thừa ảnh thì phân trang.
    ============================================================ */
-const PROJECTS = {
-  "demo": {
-    title: "Dự án mẫu — phối cảnh kiến trúc",
-    client: "Khách hàng mẫu",
-    date: "26/12/2026",
-    expires: "25/01/2027",
-    images: [
-      { demo: "arch-villa-01", name: "01 — Phối cảnh tổng thể" },
-      { demo: "arch-villa-02", name: "02 — Mặt tiền chính" },
-      { demo: "arch-villa-03", name: "03 — Góc sân vườn" },
-      { demo: "arch-villa-04", name: "04 — Phòng khách" },
-      { demo: "arch-villa-05", name: "05 — Bếp & ăn" },
-      { demo: "arch-villa-06", name: "06 — Phòng ngủ chính" },
-      { demo: "arch-villa-07", name: "07 — Cầu thang" },
-      { demo: "arch-villa-08", name: "08 — Mặt đứng bên" },
-      { demo: "arch-villa-09", name: "09 — Cảnh đêm" },
-      { demo: "arch-villa-10", name: "10 — Sân thượng" },
-      { demo: "arch-villa-11", name: "11 — Chi tiết vật liệu" },
-      { demo: "arch-villa-12", name: "12 — Tổng thể từ trên cao" }
-    ]
-  }
-  /* Dự án thật thêm vào đây, ví dụ:
-  , "ten-du-an": {
-      title: "Tên dự án", client: "Tên khách", date: "dd/mm/yyyy", expires: "dd/mm/yyyy",
-      images: [ { driveId: "1AbC...", name: "01 — ..." }, ... ]
-    }
-  */
-};
+const PROJECTS = {"xuan-phuong": {"title": "MKT Visuals — Xuân Phương", "date": "28/12/2026", "categories": [{"label": "Master Plan", "images": [{"driveId": "1KjhrWVgnKSZdOIOpd6smP7LgcAUxxcVx", "name": "BanDoViTri_vector_v3_icon.jpg", "group": ""}, {"driveId": "1cW0Vclnu46IDJZRosf6CD3mfCPxqbGBC", "name": "BanDoViTri_vector_v4_logo.jpg", "group": ""}]}, {"label": "Exterior", "images": [{"driveId": "1E-PxjqWfnJS5ZSumozC4lN9bEg8zT9k-", "name": "Tong the - ngay - 01 copy.jpg", "group": "v1"}, {"driveId": "13YhCMNrmT1q5DvrdD459ldj_2wYO9TkC", "name": "Tong the - ngay - 02 copy.jpg", "group": "v1"}, {"driveId": "1dmO8MnMVNDdu4gxxLCc-BPxdUYZkd4tU", "name": "can canh - 01 copy.jpg", "group": "v1"}, {"driveId": "1jvbXoDbWfecE2GKXNdNdfBtC5AamUbes", "name": "can canh - 02 copy.jpg", "group": "v1"}, {"driveId": "1WKclD917Pfn3d0eEycnkYEqSjLrQQPTU", "name": "can canh - 03 copy.jpg", "group": "v1"}, {"driveId": "1iIR_47PL03P_vb7sSAQoBLuEVBA3ufXY", "name": "can canh - 04_1 copy.jpg", "group": "v1"}, {"driveId": "1wuzt9iX01hRNHCYPRBNzLYiVuU1uqYD8", "name": "can canh - 04_2 copy.jpg", "group": "v1"}, {"driveId": "1RvvamU7wZjAyF-wmRxVX0jMQ3sflM5rA", "name": "goc - 01 copy.jpg", "group": "v1"}, {"driveId": "1OyzPU7XL7smY-ddlRbg5RQ8xhq12MAgI", "name": "goc - 02 copy.jpg", "group": "v1"}, {"driveId": "13Ysn6dOBpO_YCVwEO51wTJT2l66Ltgdz", "name": "goc - 03_1 copy.jpg", "group": "v1"}, {"driveId": "1-A_f8We1_eD8Bdu3YbChx8wkrAaYPUDv", "name": "goc - 03_2 copy.jpg", "group": "v1"}, {"driveId": "1EFSdpmQkCtYev7xqRHpnP2mIIq1AxUaB", "name": "tong the - dem - 01 copy.jpg", "group": "v1"}, {"driveId": "1g5dRRSZMvnzcQJ2Dbqxzvu_ZJzSVkxaX", "name": "tong the - dem - 02 copy.jpg", "group": "v1"}, {"driveId": "1yDyuSXwrhrVmB9a1h8hWBdDRmLwtFqPy", "name": "tong the - ngay - 03 copy.jpg", "group": "v1"}, {"driveId": "1n3J4G0eDG7KF18BsXpl615G_4YGmw2Vj", "name": "tong the - ngay - 04_1 copy.jpg", "group": "v1"}, {"driveId": "12fZZv2kItQ8l1VUE44zA36bfMRAHqQ66", "name": "tong the - ngay - 04_2 copy.jpg", "group": "v1"}, {"driveId": "1ulElamRtDcO3Gxnsc0KxUne7n5RBBrMF", "name": "Tong the - ngay - 01 copy.jpg", "group": "v2 - darker"}, {"driveId": "1tJMdzBGZ0MV1IWgWah60BT81wu9zdtJR", "name": "Tong the - ngay - 02 copy.jpg", "group": "v2 - darker"}, {"driveId": "1mxLpcLdpiuXDVk4o4uGhhXwWNPeyiRto", "name": "can canh - 01 copy.jpg", "group": "v2 - darker"}, {"driveId": "1zk8JiS5fb3peVKYec8n0_7rjnY7XePrx", "name": "can canh - 02 copy.jpg", "group": "v2 - darker"}, {"driveId": "1ytn8dWRo5ge2Jbwl03ygpmDpyTEckF-Z", "name": "can canh - 03 copy.jpg", "group": "v2 - darker"}, {"driveId": "1m9F3ML6MFO-4o1Zj6aH16Bl2CZq2IBxn", "name": "can canh - 04_1 copy.jpg", "group": "v2 - darker"}, {"driveId": "1_MvId-qe7IRT_NcOeaeI1zRXQFVUhBLa", "name": "can canh - 04_2 copy.jpg", "group": "v2 - darker"}, {"driveId": "1rGVZgRqXf-ms9ycLrm6GsYWQ4OD2Dc75", "name": "goc - 01 copy.jpg", "group": "v2 - darker"}, {"driveId": "1VnsdEZ3P9abtirJRqsQd4VV8mMoU9I6e", "name": "goc - 01b copy.jpg", "group": "v2 - darker"}, {"driveId": "1a3biEBkkRKAqifStHYU8KaSvBQo-StJ8", "name": "goc - 02 copy.jpg", "group": "v2 - darker"}, {"driveId": "1QL6AS18K_d_8SfBwO6Yv1R5Vfju_YTUh", "name": "goc - 02b copy.jpg", "group": "v2 - darker"}, {"driveId": "1R39Aw1l3XJC5AyhisRBOvdF09HE6VI5o", "name": "goc - 03_1 copy.jpg", "group": "v2 - darker"}, {"driveId": "1U3oIb2r3nmQLOssMxTpcPjgZ688KVqoh", "name": "goc - 03_2 copy.jpg", "group": "v2 - darker"}, {"driveId": "11jNUsG2ToO6cAjVB3M2tHwE-wDHZBcpj", "name": "tong the - dem - 01 copy.jpg", "group": "v2 - darker"}, {"driveId": "14KyFqd3UQ089OlgISKLyVyhoSc1mi0rb", "name": "tong the - dem - 02 copy.jpg", "group": "v2 - darker"}, {"driveId": "1cZEPnN0LFYms4wPkZV1EU4jHBZPJPRXZ", "name": "tong the - ngay - 03 copy.jpg", "group": "v2 - darker"}, {"driveId": "10FFbPgP8aZcaoHjSOkO0kP6Ufw-9cHP4", "name": "tong the - ngay - 04 copy.jpg", "group": "v2 - darker"}]}, {"label": "Visuals căn hộ", "images": [{"driveId": "1p0OBCPgORKQoi0y2-2iSIqLT1DfxtTRa", "name": "CH (1).png", "group": "Boc mai CH"}, {"driveId": "18NHEYB1ACUn-nq9MHBK2iIwxUXA2T5NS", "name": "CH (10).png", "group": "Boc mai CH"}, {"driveId": "1rk11YbD8Zs3rcVLkD7B5kNf9jaDFO1mJ", "name": "CH (11).png", "group": "Boc mai CH"}, {"driveId": "1mObiy9nVSzPdfAsB1mKdmEwHpXMV5qwc", "name": "CH (12).png", "group": "Boc mai CH"}, {"driveId": "1cTtkGsf6SOrTXmYinfhia2soo6_eaxvF", "name": "CH (13).png", "group": "Boc mai CH"}, {"driveId": "1PkIGE2oXPebXlr16PDaFD8wtkBGInU1S", "name": "CH (14).png", "group": "Boc mai CH"}, {"driveId": "1_j7o8UihyV__0nkVkuCljHAloTFOz961", "name": "CH (15).png", "group": "Boc mai CH"}, {"driveId": "1ruKtjSng4ucnzoOGSVNKsP522Roz0x-V", "name": "CH (16).png", "group": "Boc mai CH"}, {"driveId": "1-Z5ghZcyS4nlpKpFaBLhrd462reQT3q0", "name": "CH (18).png", "group": "Boc mai CH"}, {"driveId": "1XE9hm02_KSuQWvv_XLIW2ZKPMW6wcBwE", "name": "CH (2).png", "group": "Boc mai CH"}, {"driveId": "1Zgcnevs98kYVTc5M6vk3ZYX__U3E-gTb", "name": "CH (4).png", "group": "Boc mai CH"}, {"driveId": "1JW9eBA1vfglmFjey7FNT9udOjWO4p10F", "name": "CH (5).png", "group": "Boc mai CH"}, {"driveId": "1E9q_J1ej1mf_6mq5Dyk0tLiYN87L0W_9", "name": "CH (6).png", "group": "Boc mai CH"}, {"driveId": "1VMdFg3fiKiYWYiE2W1t-ZFBgcxy_diVM", "name": "CH (8).png", "group": "Boc mai CH"}, {"driveId": "1J4h8V4i2huBVULOZwLSpICTr6DGrQenI", "name": "CH (17).png", "group": "Boc mai CH/temp"}, {"driveId": "1TBZG00CVABRSXeLCQA628SrcjyRkmWkx", "name": "CH (3).png", "group": "Boc mai CH/temp"}, {"driveId": "163nLuuiBZKBBBMIUgcDToQtgjP4rdo0u", "name": "CH (7).png", "group": "Boc mai CH/temp"}, {"driveId": "1k8CQ_f_9midkUTsEuu3qYBt7F1ZwkzS1", "name": "CH (9).png", "group": "Boc mai CH/temp"}, {"driveId": "1w3CVZlGLFpDLzswBC03_9hB0HlU1_Hwv", "name": "View_01_pKhach-Bep-An.jpg", "group": "Interior CH dien hinh"}, {"driveId": "1cJIfrftAeWPhOaKm71dKWMfc6V1IVHY_", "name": "View_02_pKhach-Bep-An.jpg", "group": "Interior CH dien hinh"}, {"driveId": "1b4yaYGYRvB-uh-NmMwhxrVAGXS-fT4xw", "name": "View_03_pKhach.jpg", "group": "Interior CH dien hinh"}, {"driveId": "1lZbgwIvyvwP2xk5txfpqbZAK9kFG9JbJ", "name": "View_04_Phong ngu Master.jpg", "group": "Interior CH dien hinh"}, {"driveId": "1QNDM7dByORiiT_lTlVgHSt8HztpL9WON", "name": "View_05_P Ngu 2.jpg", "group": "Interior CH dien hinh"}, {"driveId": "1-u3ydsUTfry4a_JnYryNDe2F7pB3Orcm", "name": "View_06_P WC.jpg", "group": "Interior CH dien hinh"}]}, {"label": "Visuals tiện ích indoor", "images": [{"driveId": "1bL2VAJr4PB6rT69S3o2TwclWHbOJF6EI", "name": "be boi.jpg", "group": ""}, {"driveId": "1PYq69MQJ5JYT6ubszwLjsQ7-abV2bYFw", "name": "gym (1).jpg", "group": ""}, {"driveId": "1Dvq4RrGZ_z28tHjpPR27sBD0AFguljH8", "name": "gym (2).jpg", "group": ""}, {"driveId": "1VLiaVWsyisfbKV91pOb8PnzOSqp5D1U6", "name": "gym (3).jpg", "group": ""}, {"driveId": "1H2X0DgK0pLOJ--X0bQAn6ARHpHgIlfqU", "name": "sanh can ho.jpg", "group": ""}, {"driveId": "1FJLlczknTqJ9O_EQ3F-4zqNInQZpGxUl", "name": "sanh thang may.jpg", "group": ""}, {"driveId": "1XdLmzAn4bKQ-A4iftozfSc2QULfwI7ef", "name": "sanh tien ich.jpg", "group": ""}, {"driveId": "16Yx_SCiFEkXfn5f3wgoiY_dNINyqLZST", "name": "yoga.jpg", "group": ""}]}, {"label": "Floor Plans", "images": [{"driveId": "11etERZ2AKfpyMbROoCPp28Pf8ogPfKRj", "name": "1-t1 copy.png", "group": "OCT1"}, {"driveId": "1j71KScgnceIQqo6YOkDbF1bgjZ0rwbpa", "name": "1-t15-25 copy.png", "group": "OCT1"}, {"driveId": "1wLmAj3ryNaQnae9j7hNJKFU8sY-izcdr", "name": "1-t2 copy.png", "group": "OCT1"}, {"driveId": "1QQ3Pa4LazOjxmt5fSMXh4_vx2v_he0UP", "name": "1-t3 copy.png", "group": "OCT1"}, {"driveId": "1f2XMY1Q3Zw5Wat2Q2FYY6gLQvd__bmmc", "name": "1-t4 copy.png", "group": "OCT1"}, {"driveId": "1f5oPOHZrVPtpt0mTsatwNWr9tlZzdV3k", "name": "1-t5 copy.png", "group": "OCT1"}, {"driveId": "1waaXjWJGdszrP1hAhWdR1o_B0QjU34Up", "name": "1-t6-8 copy.png", "group": "OCT1"}, {"driveId": "1kz1NwuW3YayBEjpnQiayJLvVXVI8Zgjm", "name": "1-t9-14 copy.png", "group": "OCT1"}, {"driveId": "1T7ALAdPkGHyfmhPRdpo3FOCYferAuhRP", "name": "1-ham1 - monochrome.png", "group": "OCT1/monochrome"}, {"driveId": "1thZEVOrFSqxjnJfS-Q7qzzUr1cGQnsMV", "name": "1-ham2 - monochrome.png", "group": "OCT1/monochrome"}, {"driveId": "1Z632A_1__M0Sdozx44LvGA1YIDoLpYKd", "name": "1-ham3 - monochrome.png", "group": "OCT1/monochrome"}, {"driveId": "1mylYQCM30YHVkoICIIC2lDXjR6IJuIar", "name": "1-t1 - monochrome.png", "group": "OCT1/monochrome"}, {"driveId": "1ainA3DOTTZE5vAxaSsAn9BrhR4iawKkl", "name": "1-t15-25 - monochrome.png", "group": "OCT1/monochrome"}, {"driveId": "1qt3h5Ok_9HAZNesKyEZ7XIxJQtRqNi15", "name": "1-t2 - monochrome.png", "group": "OCT1/monochrome"}, {"driveId": "1pLZkyZhqJoLXezi5BlWmX0pljwkQeIs3", "name": "1-t3 - monochrome.png", "group": "OCT1/monochrome"}, {"driveId": "1PrYOkTwiCMakEtfEbX3PNK5kQQV6Kx82", "name": "1-t4 - monochrome.png", "group": "OCT1/monochrome"}, {"driveId": "1UXzjCiBtYJgUtncUQWta5Ilcv_k5JGst", "name": "1-t5 - monochrome.png", "group": "OCT1/monochrome"}, {"driveId": "15gC6EdAkH_4-F7lcf2jt4WhWrO9NiWFV", "name": "1-t6-8 - monochrome.png", "group": "OCT1/monochrome"}, {"driveId": "1cNlDrZgY9fcSryl_ZqrUF8IamyDAc3DB", "name": "1-t9-14 - monochrome.png", "group": "OCT1/monochrome"}, {"driveId": "1xLu4-HEaXvmdac4DJ8Da7mM9OijdNBFO", "name": "3-t1 copy.png", "group": "OCT3"}, {"driveId": "1d74gL06FQa7heAxwsXd86_567mi_FsZx", "name": "3-t10 copy.png", "group": "OCT3"}, {"driveId": "10siIqMOGqouC-QgT2C1yY5mHL7G7ixqV", "name": "3-t11-13 copy.png", "group": "OCT3"}, {"driveId": "1ouYIAn5FwhGe8sq9msBpJrX90ys7sJ2W", "name": "3-t14-17 copy.png", "group": "OCT3"}, {"driveId": "1DUkArRStsQL1v7K4tl86HKRTmFOig-IF", "name": "3-t18-25 copy.png", "group": "OCT3"}, {"driveId": "1UO-z0CRRHO0X39Yfm2zaX3mHaw8LHwfn", "name": "3-t2 copy.png", "group": "OCT3"}, {"driveId": "1qQzLJnMIjNj4xgHJgAAzUsNfGvASOFZ6", "name": "3-t3 copy.png", "group": "OCT3"}, {"driveId": "1B9iVKVjPzkpscBgT8vHZcQ6glM5srdfV", "name": "3-t4 copy.png", "group": "OCT3"}, {"driveId": "1r5gYP0aiHpI2HolAM9s0u2nLd0Jzktfv", "name": "3-t5 copy.png", "group": "OCT3"}, {"driveId": "1g_SQFDWr3-d1zO3w1uHBD7iiRRHn5xRT", "name": "3-t6-9 copy.png", "group": "OCT3"}, {"driveId": "13CXH6MRCIIKXYDM0IkTKaol5erEgbdNv", "name": "3-ham1 - monochrome.png", "group": "OCT3/monochrome"}, {"driveId": "1u9T3OCO3Z8_I3vWtJUnjrVRmqt5kvKGc", "name": "3-ham2 - monochrome.png", "group": "OCT3/monochrome"}, {"driveId": "1G3a6XVWP2riNuNAM-y8m3PGZHC7FMlcM", "name": "3-ham3 - monochrome.png", "group": "OCT3/monochrome"}, {"driveId": "1c25WN8N_lzy009zqdn3SdxikFFcax3bO", "name": "3-t1 - monochrome.png", "group": "OCT3/monochrome"}, {"driveId": "1SMAOmN6n9XXs9CI3ETPD01UgVvawfqsz", "name": "3-t10 - monochrome.png", "group": "OCT3/monochrome"}, {"driveId": "1KBC-7RFSjA_G1I6e_DAZ4lllylqYEJmF", "name": "3-t11-13 - monochrome.png", "group": "OCT3/monochrome"}, {"driveId": "1IgwGWWLa4vu77O6tjh0lfMp_HlyEHVGl", "name": "3-t14-17 - monochrome.png", "group": "OCT3/monochrome"}, {"driveId": "1ukalteiEIW_DX-w0-LAqbhVsL-0IChyD", "name": "3-t18-25 - monochrome.png", "group": "OCT3/monochrome"}, {"driveId": "1suU9OOn1XL3JwH8jQu8cRjk3l6fanPYY", "name": "3-t2 - monochrome.png", "group": "OCT3/monochrome"}, {"driveId": "1Q1YW0nRSBsNI5axhSbD3duTEewvg8BiM", "name": "3-t3 - monochrome.png", "group": "OCT3/monochrome"}, {"driveId": "1j7RsDvDGf-pv07xspotxYKh-sbPgwH48", "name": "3-t4 - monochrome.png", "group": "OCT3/monochrome"}, {"driveId": "1l2RT_hovoUyJrET6zrEKlR8jqM1EX1aM", "name": "3-t5 - monochrome.png", "group": "OCT3/monochrome"}, {"driveId": "1LN25DazwcN5Tp8DvEbhOMw3kFVL2fI4T", "name": "3-t6-9 - monochrome.png", "group": "OCT3/monochrome"}]}, {"label": "Layout", "images": [{"driveId": "1R9JSvM_4GILOEMym90fwA0hUlm3rFtC9", "name": "Layout_OCT1_T15-25.jpg", "group": "5_1_FLoorPlan/OCT1"}, {"driveId": "1FKtjYSHTzLNdmZX7hKXWimWxtFvC8kvm", "name": "Layout_OCT1_T4.jpg", "group": "5_1_FLoorPlan/OCT1"}, {"driveId": "1QmOYzKQJ4GZz9Zg3LNFOfLqvNmOTafMB", "name": "Layout_OCT1_T5.jpg", "group": "5_1_FLoorPlan/OCT1"}, {"driveId": "1ttF4OkE9eh_LOs8_oeRZwPc7wzGWM0HB", "name": "Layout_OCT1_T6-8.jpg", "group": "5_1_FLoorPlan/OCT1"}, {"driveId": "1FrMiRqC_Sbr-HncWaf0FCLpgZofrlBGC", "name": "Layout_OCT1_T9-14.jpg", "group": "5_1_FLoorPlan/OCT1"}, {"driveId": "1xLsYJMgvQvNHI1LL1jApxevNy7-cz453", "name": "Layout_OCT3_T10.jpg", "group": "5_1_FLoorPlan/OCT3"}, {"driveId": "1sFOdsqzWYEs0oCDCqkdLPNezUfF6khUA", "name": "Layout_OCT3_T11-13.jpg", "group": "5_1_FLoorPlan/OCT3"}, {"driveId": "13pjxO3QL-1d7J4w4GPTrQSQuK5jMPIWL", "name": "Layout_OCT3_T14-17.jpg", "group": "5_1_FLoorPlan/OCT3"}, {"driveId": "1N9VUJPQkxLmOl16bL_pyJdUCpNj8sHTc", "name": "Layout_OCT3_T18-25.jpg", "group": "5_1_FLoorPlan/OCT3"}, {"driveId": "1VJbe_EjtJHz9DWIOdPvCVQp7Pn9rfsta", "name": "Layout_OCT3_T4.jpg", "group": "5_1_FLoorPlan/OCT3"}, {"driveId": "133qwF-TwzwsJSlvij6UGQhxJtgtJVZAv", "name": "Layout_OCT3_T5.jpg", "group": "5_1_FLoorPlan/OCT3"}, {"driveId": "1tfbnwbE1yMpkqNWuZ0JFbLtQ-F3hjJ_k", "name": "Layout_OCT3_T6-9.jpg", "group": "5_1_FLoorPlan/OCT3"}, {"driveId": "18oBk2qnPknAtTrDu4Hw5aFnIxmF8MGlJ", "name": "OCT1_CH04-01.jpg", "group": "5_2_ApartmentPlan/OCT1"}, {"driveId": "16J6eWbQX0Y0OhrQQhXB4P7yeBd_vsWRC", "name": "OCT1_CH04-02.jpg", "group": "5_2_ApartmentPlan/OCT1"}, {"driveId": "1OFhiNYv8vYq04MsGnYK3J7JWmX7UW1zG", "name": "OCT1_CH04-03.jpg", "group": "5_2_ApartmentPlan/OCT1"}, {"driveId": "1nOZkwzBUpDjbS_8-o5WCj2_rHPK1Ppli", "name": "OCT1_CH04-04.jpg", "group": "5_2_ApartmentPlan/OCT1"}, {"driveId": "1iLDcCFjg9KdvOwbZGv5XOHdoviTJsU2L", "name": "OCT1_CH04-05.jpg", "group": "5_2_ApartmentPlan/OCT1"}, {"driveId": "1HWlrW318_3gmc_wMjRcgHLBV0ZfeCYWT", "name": "OCT1_CH04-06.jpg", "group": "5_2_ApartmentPlan/OCT1"}, {"driveId": "1kB2mxfOFj3jYu83AhsMal63S0sytVzYv", "name": "OCT1_CH04-07.jpg", "group": "5_2_ApartmentPlan/OCT1"}, {"driveId": "1b374AcWlBW37v83V6sSIfzTf7210W1aE", "name": "OCT1_CH04-08.jpg", "group": "5_2_ApartmentPlan/OCT1"}, {"driveId": "1qWaschVdobNhHLNspwAkC6TtH42kFF9r", "name": "OCT1_CH04-09.jpg", "group": "5_2_ApartmentPlan/OCT1"}, {"driveId": "1DcqsONlQQ3eK2b_bgaf_2pyHU81-NZ1w", "name": "OCT1_CH04-10.jpg", "group": "5_2_ApartmentPlan/OCT1"}, {"driveId": "1HtUxKLUMt04VLF47pWACKb7XwLa9SRTX", "name": "OCT1_CH04-11.jpg", "group": "5_2_ApartmentPlan/OCT1"}, {"driveId": "1tzidB5EJ8UYuViuWaLglBf1ztKGLBZ2j", "name": "OCT1_CH04-12.jpg", "group": "5_2_ApartmentPlan/OCT1"}, {"driveId": "12XwlFn2n8aXnHOw8lDELUx4HTLOrqVQf", "name": "OCT1_CH05-01.jpg", "group": "5_2_ApartmentPlan/OCT1"}, {"driveId": "1enVz7Dt-7DLfnomvdA7WRSN7mjvVEq5d", "name": "OCT1_CH05-02.jpg", "group": "5_2_ApartmentPlan/OCT1"}, {"driveId": "1cvE1DPKDJRKW4RUGesUS3-qoIUPulX4f", "name": "OCT1_CH05-03.jpg", "group": "5_2_ApartmentPlan/OCT1"}, {"driveId": "1RUO9ATDFwiPNmrv_7PzOYUh1Z7qtjFQ9", "name": "OCT1_CH05-04.jpg", "group": "5_2_ApartmentPlan/OCT1"}, {"driveId": "1dyMeciSzri95tTIziJU2UqsHXX-tWJxe", "name": "OCT1_CH05-05.jpg", "group": "5_2_ApartmentPlan/OCT1"}, {"driveId": "1AaIDq7qrZQiLvVIg3wQBNIINXHAijgi2", "name": "OCT1_CH05-06.jpg", "group": "5_2_ApartmentPlan/OCT1"}, {"driveId": "1Z65HsgzLzDjYfYtcP4q2pIixa0L20pBf", "name": "OCT1_CH05-07.jpg", "group": "5_2_ApartmentPlan/OCT1"}, {"driveId": "1J_EJY69ER09SGtwlP-b23OGrQDLpwi1O", "name": "OCT1_CH05-08.jpg", "group": "5_2_ApartmentPlan/OCT1"}, {"driveId": "1tP1ePjWsuzEqoMvwlaQOv_YQcNiG19gQ", "name": "OCT1_CH05-09.jpg", "group": "5_2_ApartmentPlan/OCT1"}, {"driveId": "1_5fIt8TUlcl0Hv5ssYUfP0WDNXoiU6th", "name": "OCT1_CH05-10.jpg", "group": "5_2_ApartmentPlan/OCT1"}, {"driveId": "1PH0i6ii5pocm9eYuz1NflS5dK7GAJf0R", "name": "OCT1_CH05-11.jpg", "group": "5_2_ApartmentPlan/OCT1"}, {"driveId": "19oOA00uBTIAXfgQDWwLwrWp6V-yFq-mL", "name": "OCT1_CH05-12.jpg", "group": "5_2_ApartmentPlan/OCT1"}, {"driveId": "19nQkFu-jeEdebdB3u3XD_PwA-8_4aa6V", "name": "OCT1_CH06-08-01.jpg", "group": "5_2_ApartmentPlan/OCT1"}, {"driveId": "1I1h8lIcAoGn5cF0zDYR-QAKbO_AyV6xy", "name": "OCT1_CH06-08-02.jpg", "group": "5_2_ApartmentPlan/OCT1"}, {"driveId": "1tTlmMbLf6nUNlR8yJ3foQyxp7tbOIRlg", "name": "OCT1_CH06-08-03.jpg", "group": "5_2_ApartmentPlan/OCT1"}, {"driveId": "1MAM6qtA5M9A6l2iUOT37f7hHafRS1O7M", "name": "OCT1_CH06-08-04.jpg", "group": "5_2_ApartmentPlan/OCT1"}, {"driveId": "1gBiC9oVDM2TbQRbkHjlobkap96LZDTxS", "name": "OCT1_CH06-08-05.jpg", "group": "5_2_ApartmentPlan/OCT1"}, {"driveId": "1CHZJNPOIBPGgx6_jJhPTzFvW5sw7uqUI", "name": "OCT1_CH06-08-06.jpg", "group": "5_2_ApartmentPlan/OCT1"}, {"driveId": "1wkC4apyWo7jb4_y3QbBe7GVgOVT-SIbS", "name": "OCT1_CH06-08-07.jpg", "group": "5_2_ApartmentPlan/OCT1"}, {"driveId": "1vioUxrr3bLKcPkT9huKG74aK4xsAE1CN", "name": "OCT1_CH06-08-08.jpg", "group": "5_2_ApartmentPlan/OCT1"}, {"driveId": "1ADDnd7hZUwgzJhz16riZUTc114we-DxU", "name": "OCT1_CH06-08-09.jpg", "group": "5_2_ApartmentPlan/OCT1"}, {"driveId": "1hdgKDqqhadbLySCS2KhBuOJbEF6FVp-m", "name": "OCT1_CH06-08-10.jpg", "group": "5_2_ApartmentPlan/OCT1"}, {"driveId": "1N4J0pE_XL4VlOYd_cb1wQOMEnHR9gF8o", "name": "OCT1_CH06-08-11.jpg", "group": "5_2_ApartmentPlan/OCT1"}, {"driveId": "196Q2o_IhaB7TFLcdCdnBL0t8Wr7ImQ7h", "name": "OCT1_CH06-08-12.jpg", "group": "5_2_ApartmentPlan/OCT1"}, {"driveId": "1X-AEEJ4O7gpJ5IUEqS5YnaPzfu8hABZ4", "name": "OCT1_CH09-14-01.jpg", "group": "5_2_ApartmentPlan/OCT1"}, {"driveId": "1_uNWJ3VnvO7qFUc9WmM2h4IwL3wthmf0", "name": "OCT1_CH09-14-02.jpg", "group": "5_2_ApartmentPlan/OCT1"}, {"driveId": "15mkJ--HPyuqQgupK86OiBZPwiMQpMVX5", "name": "OCT1_CH09-14-03.jpg", "group": "5_2_ApartmentPlan/OCT1"}, {"driveId": "1Etf4MmypIy12edEUG0UC4rYlylu3jLpb", "name": "OCT1_CH09-14-04.jpg", "group": "5_2_ApartmentPlan/OCT1"}, {"driveId": "1fGKxs3iWma2KSpsg30rpQDckTy7tAmnD", "name": "OCT1_CH09-14-05.jpg", "group": "5_2_ApartmentPlan/OCT1"}, {"driveId": "1H02wqyoOEabmat0iO45F2Fd8tvYh2p0u", "name": "OCT1_CH09-14-06.jpg", "group": "5_2_ApartmentPlan/OCT1"}, {"driveId": "1OaFKw8pKLdB9GNZ5EZxS6vgJ7ZUu5JrN", "name": "OCT1_CH09-14-07.jpg", "group": "5_2_ApartmentPlan/OCT1"}, {"driveId": "1AP2S_FESuK3VChnOqdxGni0U6b2KZXbA", "name": "OCT1_CH09-14-08.jpg", "group": "5_2_ApartmentPlan/OCT1"}, {"driveId": "1vHlk6czrnok-2RlxqMqiOihfnfFNvU7W", "name": "OCT1_CH09-14-09.jpg", "group": "5_2_ApartmentPlan/OCT1"}, {"driveId": "134XANKIcVEnv36NgogQe2JpSlMe83PM8", "name": "OCT1_CH09-14-10.jpg", "group": "5_2_ApartmentPlan/OCT1"}, {"driveId": "1Qo8v9_HQWHqKZ6uOotxE3qFOMic7Yu-M", "name": "OCT1_CH09-14-11.jpg", "group": "5_2_ApartmentPlan/OCT1"}, {"driveId": "1kcCEa-V2SZGIF2SoBK_0WAilYf1ghaT9", "name": "OCT1_CH09-14-12.jpg", "group": "5_2_ApartmentPlan/OCT1"}, {"driveId": "1il9glvM3NkeM-vyLmPPm5wN-yON13udj", "name": "OCT1_CH15-25-01.jpg", "group": "5_2_ApartmentPlan/OCT1"}, {"driveId": "1Wa8eu3LxnFfFxaSDUziRLuEv5uPvG-fZ", "name": "OCT1_CH15-25-02.jpg", "group": "5_2_ApartmentPlan/OCT1"}, {"driveId": "1qQ-qiY0hVy1cVfdP7IPwxqaISAknxKpD", "name": "OCT1_CH15-25-03.jpg", "group": "5_2_ApartmentPlan/OCT1"}, {"driveId": "1bjpBwCiWVpedb6ryRMPmMEdl0vqq5nbs", "name": "OCT1_CH15-25-04.jpg", "group": "5_2_ApartmentPlan/OCT1"}, {"driveId": "1yKoCDj48izflkr2YIHDJsYH7wnm7VI2j", "name": "OCT1_CH15-25-05.jpg", "group": "5_2_ApartmentPlan/OCT1"}, {"driveId": "17gDtTBGHp_9ajMoFG6eRKVjbZ0CiB7Fn", "name": "OCT1_CH15-25-06.jpg", "group": "5_2_ApartmentPlan/OCT1"}, {"driveId": "15y-lFOEWnkzwZ3FmlZNsPfeKM3zdh7vL", "name": "OCT1_CH15-25-07.jpg", "group": "5_2_ApartmentPlan/OCT1"}, {"driveId": "1I64Dtb7yFqKvx3wEzam1TgLkEJd9hrrm", "name": "OCT1_CH15-25-08.jpg", "group": "5_2_ApartmentPlan/OCT1"}, {"driveId": "198JOr__MVyqe5xGGWFXvbeMLowkavIUy", "name": "OCT1_CH15-25-09.jpg", "group": "5_2_ApartmentPlan/OCT1"}, {"driveId": "1xl42MWfwYRWBy6ZC7VKVAXeP5ec9PO1k", "name": "OCT1_CH15-25-10.jpg", "group": "5_2_ApartmentPlan/OCT1"}, {"driveId": "1zJx4YITF6E1rI3jd2BF9uWRoUPi3pRB-", "name": "OCT1_CH15-25-11.jpg", "group": "5_2_ApartmentPlan/OCT1"}, {"driveId": "1MKi9wQJxGrmG1WYAGiRfjb-ouZMIJ7-3", "name": "OCT1_CH15-25-12.jpg", "group": "5_2_ApartmentPlan/OCT1"}, {"driveId": "1OeAoJ5KXZkxvBR3ONnD8pD-Vc9Wnu6zX", "name": "OCT3A_CH04-01.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1WXtMs2u6JUWTp4R_M2dMx-YlRyB1OYA8", "name": "OCT3A_CH04-02.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1um6IQqLC535SUQEQO4qcbJjy9Du2otEr", "name": "OCT3A_CH04-03.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1022tNEmDuhOErNN0xp-lDcT-ESN5QMJi", "name": "OCT3A_CH04-04.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1JNKBpXRwnt-ZJmw9GCLEkwbYKAVago2g", "name": "OCT3A_CH04-05.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "18Bac-4AVF93HfXecQ2KmC13fdwFguSfl", "name": "OCT3A_CH04-06.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1Ns4k7xThVWKLy0eu1T-PbS6vqIgPmQ-B", "name": "OCT3A_CH04-07.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1cwb3wg7U-lqR0sVmp4iCxblIOYDXFXCI", "name": "OCT3A_CH04-08.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1wRMdSHezMF3h0ZuelqGFlTaG0y8ZWSOJ", "name": "OCT3A_CH04-09.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1z_cPuFeYbtowYmX3U1kyHD-obo6xnY5q", "name": "OCT3A_CH04-10.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1uS2Ca0RnBXiQkhOombfZ2yxZ1fRcm35K", "name": "OCT3A_CH04-11.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1peujdobWvNmNVAAjTnoO9yXfIkxOzzaH", "name": "OCT3A_CH04-12.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1Yjxhy9XiU9X69MjmpcQgDxJ9w6bTZHuL", "name": "OCT3A_CH04-12A.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1vwavUmm611HZQUPFa62mjWJRgYylwf-1", "name": "OCT3A_CH04-14.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1XLhW0OIfku2phJF0MUGsao1bAe461Viv", "name": "OCT3A_CH04-15.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1olpzx33pFuw91KMp7hyE6TvyW3BoJMHe", "name": "OCT3A_CH04-16.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "13nPArCL0bIwU6fCftKgnTN_90iaTkLBG", "name": "OCT3A_CH04-17.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1CaARG3ge4LbNoei-UpcU1sCqTS2NHhTN", "name": "OCT3A_CH04-18.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1xdGVqwQnEUVO4kjC80NxCBt3NA4Pw26Y", "name": "OCT3A_CH05-01.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1Q8P4dKBiAmg9Qzr40KHT1vAIsvs8iJ--", "name": "OCT3A_CH05-02.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1GsOR5TtNzOwy-T0fQp8-i5RmZw1A--uf", "name": "OCT3A_CH05-03.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1UMQyDuJevrCZu5yMxJsJ_z6tFPDOANi_", "name": "OCT3A_CH05-04.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1MIP39BqjtAO2nwV1G_7PWtBakJkpg53s", "name": "OCT3A_CH05-05.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1wRoC2UUHdek5BgjX6mnqbzkM-lYRnFhQ", "name": "OCT3A_CH05-06.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1UMhJ96Z5bw_3WGTuXACBGrb3jwoTKnbO", "name": "OCT3A_CH05-07.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1VHLBQ5tCJTO0A5TgQMs1XtVrMM8kdvb3", "name": "OCT3A_CH05-08.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1fbDG-Ain75aqa_kw9qtWYK_MDZRe2LDr", "name": "OCT3A_CH05-09.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1MGRCNrqtloVCRgzHE5xOKmqOzrrebRUh", "name": "OCT3A_CH05-10.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "13qjZbAvxzMbrUno8U-9pqSX_zZn-HurG", "name": "OCT3A_CH05-11.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1iSLCGXi9_uRaUWe4efRfs66QlX3ohc8d", "name": "OCT3A_CH05-12.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1AD0tU7JP1ZRc5PcHHcDVw4i7z2NPUJI7", "name": "OCT3A_CH05-12A.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1e9fNB_PTFboTOzwCnzF0sd510Yx-objd", "name": "OCT3A_CH05-14.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1MoKS7WgLYFFucL-kleJrrowSWVNWN0w7", "name": "OCT3A_CH05-15.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1YMVqCwzslfDKDg_OK5n-Ce_NNt5EfQId", "name": "OCT3A_CH05-16.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "13sIO-S6nX1NV69WTb5x8r27doFGtKi1r", "name": "OCT3A_CH05-17.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1qKT5xuxahUSw4pKb3fSMd8RFsAjPbd2N", "name": "OCT3A_CH05-18.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "17HTeYEeGLwOA7CvtiBbYD1M5CtCkYqk6", "name": "OCT3A_CH05-19.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1pKwim4FD8FcoaV-tPOkjXwt2jQdimK1U", "name": "OCT3A_CH05-20.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "12XaqTyoVk_a3g8n5aw0JZsSNHzeDHWvI", "name": "OCT3A_CH06-09-01.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1oNa94x1aLZ4sssiBGqY_O_LV60ONHfws", "name": "OCT3A_CH06-09-02.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1kG5BrXPaDmFGi9bvifYd0RNF1oDWWOA-", "name": "OCT3A_CH06-09-03.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1JBKar5Bk03SSZHZsjV2sWP_b-yv-GRST", "name": "OCT3A_CH06-09-04.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1fpolVB2qvZ0N9cyzkMndcw8pvlvW6EEF", "name": "OCT3A_CH06-09-05.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1qrhjPPj-1gyRTWxE1pLu4OcLuEhLsznQ", "name": "OCT3A_CH06-09-06.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1jZ6RQvYLUWKSd8b7y2WEuwopzXrdrrxP", "name": "OCT3A_CH06-09-07.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1xj3Fihe2e6dZ9wzu-45np7_0j0M4bwRl", "name": "OCT3A_CH06-09-08.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1PkveVvY6t2jwoIh_zFPCy7KjzotYxoNV", "name": "OCT3A_CH06-09-09.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1th_Udf0R63FAzcnNl_OnzdP--9L-6mWf", "name": "OCT3A_CH06-09-10.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1UKoTdK_zo0taZBWF1-it95CvL4T8Rc7B", "name": "OCT3A_CH06-09-11.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1eKUwSTEvBCWWAFjntFjQG5DLNo3PMz8Q", "name": "OCT3A_CH06-09-12.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1XTUs-Yd4aCYTcsHQbh20YBplwItTSgkT", "name": "OCT3A_CH06-09-12A.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1-R9AYq4qAIWJrrMlG7UsjObsnAutyvlS", "name": "OCT3A_CH06-09-14.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1vL2fwwo_SLoP_45uhUhPUokQjo5LyXc_", "name": "OCT3A_CH06-09-15.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1jUAohI23RyMRdZujIviNhyrcbKcQ5Hx1", "name": "OCT3A_CH06-09-16.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1QmKu460T-P7fr30HRCK-msZT1kltHoHh", "name": "OCT3A_CH06-09-17.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "10939MKPlHF1UpHtrMZFvZfDr_B0uF9Gx", "name": "OCT3A_CH06-09-18.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1YvmJ29SXhkz0qd1slB3ab40JnSi13bll", "name": "OCT3A_CH06-09-19.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1KDMr7zp8USsURgq92lTotneWPa-XYO0f", "name": "OCT3A_CH06-09-20.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1_XOSvACKW9AkshrwD0elxyBcKekcvs_6", "name": "OCT3A_CH10-01.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1i4fQ8gL2UGjJdMXjL8i1tssVGCOWvNT5", "name": "OCT3A_CH10-02.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "14MrMcybERgnPu2b2US1vTHVYs1S5RM6i", "name": "OCT3A_CH10-03.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1dDpaRgaHiaWncogKHQ_SjCfJgkK_1aGT", "name": "OCT3A_CH10-04.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1HoWJxPcDX5rx0JrynLZ38YBnleiN2-qd", "name": "OCT3A_CH10-05.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1Z6P1wx6Uwjfph0xCd-tjRg8G1yHuoovv", "name": "OCT3A_CH10-06.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1tHm6dO4iwM2x5dQscjazasWaudN7p0b0", "name": "OCT3A_CH10-07.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1pFXcx-HZPc9sHSETUHuPkS14N1K_pyH0", "name": "OCT3A_CH10-08.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1EQnt60jNXf0gX3sT8SIm8TEw9b2WwSrW", "name": "OCT3A_CH10-09.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1bBUFGGIH-P0abvvlNXTodHnTCBlMfLYY", "name": "OCT3A_CH10-10.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1hiWqddDMcWWG0emEBVHn4mxLewwHTMjG", "name": "OCT3A_CH10-11.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1iXSjHvK2lISY-vx-zxD4mMJ9bQpge76Z", "name": "OCT3A_CH10-12.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1rbvZZc8lkORSxGbiyE-t87SIwH_imQV2", "name": "OCT3A_CH10-12A.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1L9JbUB1L5GN4sG9Z3djkGBY3L_gtiWTQ", "name": "OCT3A_CH10-14.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1dEiUXiJlPpF_f1CXKNQZgVUArj5a-ESk", "name": "OCT3A_CH10-15.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1vjOB2tlMG8xIi1X3q7A7Aej9ifXCyI5C", "name": "OCT3A_CH10-16.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1W6fxsx_mc_-YYqlW4LKqd9y_xQ1sXT50", "name": "OCT3A_CH10-17.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "16zBWWahLxTidZsa9rmK0v0bEIutxjaWe", "name": "OCT3A_CH10-18.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "13qPJetE2OK4f60ymPjoqa6FR50T4OJ-I", "name": "OCT3A_CH10-19.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1zEQbvGA_ITUQjxFBolOzbhvqT6Jt5Ypb", "name": "OCT3A_CH10-20.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1CJUT6NshTyce8pbhsQhUqF5dsL1UjYn2", "name": "OCT3A_CH11-13-01.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1-xyL4H0Zs4nOZwJRwDvM7mfRKTrMgGEH", "name": "OCT3A_CH11-13-02.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1xj_IIK9D-U_oRvqwZuMgNbPmFooh2LFF", "name": "OCT3A_CH11-13-03.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1BocPdszcagOdI6pnJ7k5jMdszXHvzyOr", "name": "OCT3A_CH11-13-04.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1ZSoxp8Nt3xgDljCoPGmf_jQ8AHZTZwt6", "name": "OCT3A_CH11-13-05.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1BzKX3412dy5-Htxvqa7rnEWzYPzPfQ6G", "name": "OCT3A_CH11-13-06.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1ez-gc8rvS13W0cl_rgDIo_0sbxUH5uZJ", "name": "OCT3A_CH11-13-07.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "148F4nUFJN5WHM-n7zlhCdGa8Z6tZGc8f", "name": "OCT3A_CH11-13-08.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "17tJyxUB8zxLrcnb88X-6BzchlczNbTml", "name": "OCT3A_CH11-13-09.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1HLuOlj_bbaQziTLXp-3PI_DxFyLWcIFG", "name": "OCT3A_CH11-13-10.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1CHw0twSUUyYA23ncffhXsyHsW8WS9sF8", "name": "OCT3A_CH11-13-11.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1QA5e8S885X22fGdK7103zPHzZCiJD5Dl", "name": "OCT3A_CH11-13-12.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1BDovNKc-q47iopGA3e_9OrulATqTTWUd", "name": "OCT3A_CH11-13-12A.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "15dZyiSKBC43RBoq5lIpC6vq8dNjsLjqR", "name": "OCT3A_CH11-13-14.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1RBkx9VDBrdT38PorrPagHhf7tKjL9wgR", "name": "OCT3A_CH11-13-15.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "12nI06CyTUD1vvGkXtM4Buj-Xa88Yc9mR", "name": "OCT3A_CH11-13-16.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1eQbe9tSmPEgE8Oxq-nu0ioK4W25o0Gau", "name": "OCT3A_CH11-13-17.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1V9YHwF984bghiarUPnbYJrLenNOXdPd8", "name": "OCT3A_CH11-13-18.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1HEUyoyK8Hn49GAebzBTGfD2iPqBKH-4O", "name": "OCT3A_CH11-13-19.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1m1Jpk6Jaj9VdhcdieBVHiLl3HAUvULn8", "name": "OCT3A_CH11-13-20.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1AodnPnpQHAPvgRVHCNyJkthr7rbtnnlV", "name": "OCT3A_CH14-17-01.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1WdnGZq6HkH-1t5YDMjsVMpK04ZDUqZFq", "name": "OCT3A_CH14-17-02.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1vHzfwjxLVHFoFneYb0JnqPkW5UHN6MGu", "name": "OCT3A_CH14-17-03.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1oHwISSsy8Dz1eKyDOZf2FFdUlDxpHi9H", "name": "OCT3A_CH14-17-04.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1oNqRnaAErZrKbNGsGncV_7SthVpgUhxr", "name": "OCT3A_CH14-17-05.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1fWTCwN4F62WtAr3YACWpW7kmON8k61MI", "name": "OCT3A_CH14-17-06.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1Zr4qPzV7GycNnEi3cG5BsVkcKTtCu7na", "name": "OCT3A_CH14-17-07.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1SGxk8bI3mikXNryEO22bbs6xmrj8bPq3", "name": "OCT3A_CH14-17-08.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1sHtDcWA9qG3lNZ1LgqfPr3OMkTyw1ee_", "name": "OCT3A_CH14-17-09.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "19BJkUFmeH3uppKjUI3dOz8AJh-u5g4vo", "name": "OCT3A_CH14-17-10.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1zhEv4S-B1JeogaUewUv_xlbUbiHn_lxz", "name": "OCT3A_CH14-17-11.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1V7ALytRa-N6y6A6GoMzf01dJW6BllBNg", "name": "OCT3A_CH14-17-12.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1jtbRJLvFxa66xyvmPKbmck8Jla2476UL", "name": "OCT3A_CH14-17-12A.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1UON6G-71dNFT68H7yL2pERmCzbcWu-kD", "name": "OCT3A_CH14-17-14.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1M8Juv5HdfJi3qNrH9oy-60DZ6Nn1XyDc", "name": "OCT3A_CH14-17-15.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1Devr1_xou3ZUWEFO-6dWktbqXbv4DAzq", "name": "OCT3A_CH14-17-16.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1-eYDYVtRMhEh-qJEytMXi8TiJbXSC2nk", "name": "OCT3A_CH14-17-17.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1QbY10m4OY-xbB-vHpMcJXs4zOsxh6v5N", "name": "OCT3A_CH14-17-18.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "14TYPyc_r71rJY12ZlbLQ52OFFKEY51Ql", "name": "OCT3A_CH14-17-19.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1KpEJMseMJmORrtzoSQpfyqf9v0Llly_3", "name": "OCT3A_CH14-17-20.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "13XllZ9xGDGLCT4lLLDt-OF9mL7PjBWQf", "name": "OCT3A_CH18-25-01.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1DZAggXh3FoZ1pQ-P8u43qajDCk1OCjBk", "name": "OCT3A_CH18-25-02.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "16bixnlm-fJW4XMVQq84yUY4HBkzpdb4e", "name": "OCT3A_CH18-25-03.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1NgsK8ZJ1gQuXtmwe-QfyMtyOjpkO8YDC", "name": "OCT3A_CH18-25-04.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1szVAtslt7pskD6jTpprRvy21dg7tUQ18", "name": "OCT3A_CH18-25-05.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1YrnVrkLKRUp1AvWW1RlpaGh1mWgCTEXO", "name": "OCT3A_CH18-25-06.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1_O1HoStYOqATPKz-RKeceJUqtWDniedO", "name": "OCT3A_CH18-25-07.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1-hMlE8jR2X-jXu4niTPkPycnKVWqsIah", "name": "OCT3A_CH18-25-08.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1H5kcw0AXR5N7vJ0oIuISr4TYQrev12Yx", "name": "OCT3A_CH18-25-09.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1ZfSkhpBw9bjGNuQe8Lau67DecZwXat8K", "name": "OCT3A_CH18-25-10.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1Vxd8goEl2MHVEaxntZ1vpuaazpy2UjC5", "name": "OCT3A_CH18-25-11.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "12aBfm2Kw_Vq4BSisclO_0lT0UqayX6fX", "name": "OCT3A_CH18-25-12.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "155Vr48h1yNvy27vk1EkXVKlgC7oiidgf", "name": "OCT3A_CH18-25-12A.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1BtYxRyIfG30Emt_WxEOYSFL9ZHX513io", "name": "OCT3A_CH18-25-14.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1dEz3CFn51aqRL3a2E3uhkcneu47fiKwD", "name": "OCT3A_CH18-25-15.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1b9zbJl0sBqakcfw_pZEFRl7Cnj0_OrAe", "name": "OCT3A_CH18-25-16.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1uck2UECKYAMOzUKaRO9GOG8ZQFXCTdla", "name": "OCT3A_CH18-25-17.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "18zdf3VNVs3q7jWjF6NpJ446L_x3Kqftc", "name": "OCT3A_CH18-25-18.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1YCJJfe1AgVAFBwJyRQqEq5citBsAEKlP", "name": "OCT3A_CH18-25-19.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1TQ3piZ3O_bKtfC-XsCbYuSlft40yAdt0", "name": "OCT3A_CH18-25-20.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1NAMJJ082zIaOoyB2w-RkY4NP0JoP3h14", "name": "OCT3B_CH04-01.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1gxa8ZZVcfqkX7v7luoOkPDRGaEodPUO6", "name": "OCT3B_CH04-02.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1wdqfxwzVG7PJtmu093q5Y9qO6k5CfsD0", "name": "OCT3B_CH04-03.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1wOniqP1UjH4MYp8ZNadedXxmmjEnazX7", "name": "OCT3B_CH04-04.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1fNJ3h1XPQrGbh9kruTag6abDe4Pp_-G3", "name": "OCT3B_CH04-05.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1fGsYu5XWyMNGS70uo9wsoYQPD4lWXL-R", "name": "OCT3B_CH05-01.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1k_MPRIgTkQtlKEZ6im_LxLUKSXGTwa0D", "name": "OCT3B_CH05-02.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1urbocnYtDyZvuYjVPmvPHF--Cn7T53ZR", "name": "OCT3B_CH05-03.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1tMwzCiyKLujA9vouVe4T64m67g77PRhS", "name": "OCT3B_CH05-04.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1Hdnf2n-tO791WcUesM9dN4E1Vjx9qBjP", "name": "OCT3B_CH05-05.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1SMvTwmuBWbF-SfDy0qEmbJ9hiI0NqOAg", "name": "OCT3B_CH05-06.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1OWHwFk8ISmt-9hX8CZiGcDDFutgcyMCy", "name": "OCT3B_CH05-07.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1SdXTwN0xa_LF41zA3DsHWe2ZcP0425wq", "name": "OCT3B_CH05-08.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1Aj5VKtKM6SNxz9gXON1GyUlKfSFm8sRI", "name": "OCT3B_CH06-09-01.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1eeblM7JUAoh3DzjhigIyZpM6JC5nMO4s", "name": "OCT3B_CH06-09-02.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1kGhLu9woy_buqr__bUWLSjg8HRSg-bdm", "name": "OCT3B_CH06-09-03.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1GRhxUrHpjZErkm_K-1iq1i_wrIMEvXcM", "name": "OCT3B_CH06-09-04.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1vssBzYkoX2DVUhzf3VKDm-0aazftcIPf", "name": "OCT3B_CH06-09-05.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1Y4LROxB6Z0mqI9d4-X8rVpbHW3lhAYVy", "name": "OCT3B_CH06-09-06.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1lIYM2BdmEJ9yn3bRgejkX-Ktjoq2VsAd", "name": "OCT3B_CH06-09-07.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1r0Su209ZZqS0W-7yvXCmX_H0PPRDo1gK", "name": "OCT3B_CH06-09-08.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1cJZMPXBQw0vSrLFInaDKV8J22kQ36j40", "name": "OCT3B_CH10-01.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1NiEwZuLun_p5ra0D6c50rv_jeGMe_HBc", "name": "OCT3B_CH10-02.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "12EGFWGfdEWBJ8q50TnYkullaqFJSqHjO", "name": "OCT3B_CH10-03.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1OnIHaJIiGzjtBaSjJ96Tz9aYzWNIGpnJ", "name": "OCT3B_CH10-04.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1YDhWw7U17Gu0GYzQaKAOXooA3fxwzOwx", "name": "OCT3B_CH10-05.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1DYu3LwedbfBLVWjOUEXHWXDMmpYVgarR", "name": "OCT3B_CH10-06.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1dmWKJSHGelipwoZ_fZ2tQ34lv0oPxjoe", "name": "OCT3B_CH10-07.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1MrMAv2yFLjam14Y0AFKBdwFRt_hYVkHX", "name": "OCT3B_CH10-08.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1-AEd1Uh0wrSpuCAxpD5nsVd2pucbtejF", "name": "OCT3B_CH11-13-01.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1XX-4H7X44rPw0jaP3jihVUc9sPMXCx5z", "name": "OCT3B_CH11-13-02.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1Czo55BfczuZ2BihZcCeX6RVhUHdd7dkh", "name": "OCT3B_CH11-13-03.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1-p7Ni61SC0UGaelKZVXhlvUG_Z6ErhLp", "name": "OCT3B_CH11-13-04.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1LlJKc7LqowuuxJ5NZN2_Gb-Po8IW3Qsc", "name": "OCT3B_CH11-13-05.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1RgufefxoixRAS9oN-zuGAZkcS_u4SUao", "name": "OCT3B_CH11-13-06.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1IYuhAJ01nnD_kKHOjCQ8rpHRXZWdYNRm", "name": "OCT3B_CH11-13-07.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1VqcDiL8I1MsB8i2cP7AnKDp1CZec2iir", "name": "OCT3B_CH11-13-08.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1f0CYtSSI_hbIGkefS2ngW_qvjX0j98Xj", "name": "OCT3B_CH14-17-01.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1C1dwfLCDsrxaBCluFWS56LrAYO_3R8M0", "name": "OCT3B_CH14-17-02.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "18s-FTwO2xrr9irl2VTX2duTyA1NoxSqs", "name": "OCT3B_CH14-17-03.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1m_CxJpKfctNF01fmdwf71cly9Xz3MGaR", "name": "OCT3B_CH14-17-04.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1LNRsCSr1lHBU1FrUowLLDEwQq8cIhcqB", "name": "OCT3B_CH14-17-05.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "14fiHMoiyGlZPE08X_Lsk4kEVg4grCRIs", "name": "OCT3B_CH14-17-06.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1drLi0lvmnaLAMuMJfC5XyQIPJf_R3hAy", "name": "OCT3B_CH14-17-07.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1oE_7O_tKQnloWoL3TT__ThWRr7KNk2XF", "name": "OCT3B_CH14-17-08.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1ZDZv078Ab5PbvpkhXIrss2C7Wa6o6jGI", "name": "OCT3B_CH18-25-01.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1czKjxAKNyyVi9hHtvr3kCrc2QnzIMRbU", "name": "OCT3B_CH18-25-02.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1y0iySBt6wKoXF_b_NpZgGf10QkIc7bbD", "name": "OCT3B_CH18-25-03.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1Pd0OVka5jHsRQMOzH2leq9akqH3s8GDr", "name": "OCT3B_CH18-25-04.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1gKcuUMoUY8kqJxKntBor-v_KMUxhKns_", "name": "OCT3B_CH18-25-05.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1f-eXLDToUgsEKNpHgzs5s5kxULA110wt", "name": "OCT3B_CH18-25-06.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1IOr6DOjE1xTioH137J08o57HFG6R8DXT", "name": "OCT3B_CH18-25-07.jpg", "group": "5_2_ApartmentPlan/OCT3"}, {"driveId": "1eCiIeCXJfUjoXYSdp46gWmlRG6Te8COu", "name": "OCT3B_CH18-25-08.jpg", "group": "5_2_ApartmentPlan/OCT3"}]}]}, "demo": {"title": "Dự án mẫu — phối cảnh kiến trúc", "client": "Khách hàng mẫu", "date": "26/12/2026", "expires": "25/01/2027", "categories": [{"label": "Phối cảnh", "images": [{"demo": "arch-villa-01", "name": "01 — Phối cảnh tổng thể", "group": ""}, {"demo": "arch-villa-02", "name": "02 — Mặt tiền chính", "group": ""}, {"demo": "arch-villa-03", "name": "03 — Góc sân vườn", "group": ""}, {"demo": "arch-villa-04", "name": "04 — Phòng khách", "group": ""}, {"demo": "arch-villa-05", "name": "05 — Bếp & ăn", "group": ""}, {"demo": "arch-villa-06", "name": "06 — Phòng ngủ chính", "group": ""}, {"demo": "arch-villa-07", "name": "07 — Cầu thang", "group": ""}, {"demo": "arch-villa-08", "name": "08 — Mặt đứng bên", "group": ""}, {"demo": "arch-villa-09", "name": "09 — Cảnh đêm", "group": ""}, {"demo": "arch-villa-10", "name": "10 — Sân thượng", "group": ""}, {"demo": "arch-villa-11", "name": "11 — Chi tiết vật liệu", "group": ""}, {"demo": "arch-villa-12", "name": "12 — Tổng thể từ trên cao", "group": ""}]}]}};
 
-const THUMB_W = 800;    // lưới ảnh
-const LARGE_W = 2560;   // xem lớn 2K
-
+const THUMB_W = 800, LARGE_W = 2560;
 function imgUrl(item, width){
   if (item.driveId) return "https://drive.google.com/thumbnail?id=" + item.driveId + "&sz=w" + width;
-  // Ảnh demo (chưa nối Drive): picsum theo seed, đúng tỉ lệ bề ngang yêu cầu
   const h = Math.round(width * 0.625);
   return "https://picsum.photos/seed/" + item.demo + "/" + width + "/" + h;
 }
@@ -131,36 +119,136 @@ function imgUrl(item, width){
 const slug = new URLSearchParams(location.search).get("p") || "demo";
 const project = PROJECTS[slug];
 const grid = document.getElementById("grid");
+const main = document.getElementById("main");
+
+let catIdx = 0, groupSel = "", page = 0, capacity = 12, view = [];
+
+function currentImages(){
+  const cat = project.categories[catIdx];
+  return groupSel ? cat.images.filter(i => i.group === groupSel) : cat.images;
+}
+function groupsOf(cat){
+  const m = new Map();
+  cat.images.forEach(i => { if (i.group) m.set(i.group, (m.get(i.group) || 0) + 1); });
+  return [...m.entries()];
+}
+
+function renderTabs(){
+  const tabs = document.getElementById("tabs");
+  tabs.innerHTML = "";
+  project.categories.forEach((cat, i) => {
+    const b = document.createElement("button");
+    b.className = "tab" + (i === catIdx ? " active" : "");
+    b.innerHTML = "";
+    b.append(document.createTextNode(cat.label));
+    const n = document.createElement("span"); n.className = "n"; n.textContent = cat.images.length;
+    b.append(n);
+    b.onclick = () => { catIdx = i; groupSel = ""; page = 0; renderAll(); };
+    tabs.append(b);
+  });
+  const sub = document.getElementById("subnav");
+  const groups = groupsOf(project.categories[catIdx]);
+  sub.innerHTML = "";
+  sub.style.display = groups.length > 1 ? "flex" : "none";
+  if (groups.length > 1) {
+    const mk = (label, val, count) => {
+      const b = document.createElement("button");
+      b.className = "tab" + (groupSel === val ? " active" : "");
+      b.append(document.createTextNode(label));
+      const n = document.createElement("span"); n.className = "n"; n.textContent = count; b.append(n);
+      b.onclick = () => { groupSel = val; page = 0; renderAll(); };
+      sub.append(b);
+    };
+    mk("Tất cả", "", project.categories[catIdx].images.length);
+    groups.forEach(([g, c]) => mk(g, g, c));
+  }
+}
+
+/* Tính lưới vừa khít vùng main: chọn cột/hàng theo bề ngang tối thiểu của ô,
+   số ô chứa được = capacity; ít ảnh hơn thì giãn ô lấp đầy màn hình. */
+function layout(count){
+  const w = main.clientWidth - 40, h = main.clientHeight - 16, gap = 10;
+  const minW = w < 640 ? 150 : 235;
+  let cols = Math.max(1, Math.floor((w + gap) / (minW + gap)));
+  const tileW = (w - gap * (cols - 1)) / cols;
+  let rows = Math.max(1, Math.floor((h + gap) / (tileW * 0.72 + gap)));
+  capacity = cols * rows;
+  if (count <= capacity && count > 0) {
+    // Ít ảnh: thử mọi số cột, chọn cách ô ảnh lớn nhất mà vẫn vừa
+    let best = { cols: 1, rows: count, score: 0 };
+    for (let c = 1; c <= count; c++) {
+      const r = Math.ceil(count / c);
+      const tw = (w - gap * (c - 1)) / c, th = (h - gap * (r - 1)) / r;
+      const score = Math.min(tw, th / 0.72);
+      if (score > best.score) best = { cols: c, rows: r, score };
+    }
+    cols = best.cols; rows = best.rows;
+  }
+  grid.style.gridTemplateColumns = "repeat(" + cols + ",1fr)";
+  grid.style.gridTemplateRows = "repeat(" + rows + ",1fr)";
+}
+
+function renderGrid(){
+  view = currentImages();
+  layout(view.length);
+  const pages = Math.max(1, Math.ceil(view.length / capacity));
+  page = Math.min(page, pages - 1);
+  const start = page * capacity;
+  const slice = view.slice(start, start + capacity);
+  grid.innerHTML = "";
+  if (!slice.length) {
+    grid.style.gridTemplateColumns = "1fr"; grid.style.gridTemplateRows = "1fr";
+    grid.innerHTML = '<div class="empty">Mục này chưa có ảnh preview.</div>';
+  }
+  slice.forEach((item, k) => {
+    const fig = document.createElement("figure");
+    fig.className = "card";
+    const img = document.createElement("img");
+    img.loading = "lazy"; img.decoding = "async"; img.alt = item.name;
+    img.src = imgUrl(item, THUMB_W);
+    img.onload = () => img.classList.add("loaded");
+    const cap = document.createElement("figcaption");
+    if (item.group && !groupSel) {
+      const g = document.createElement("span"); g.className = "g"; g.textContent = item.group + " · ";
+      cap.append(g);
+    }
+    cap.append(document.createTextNode(item.name.replace(/\.(jpe?g|png|webp)$/i, "")));
+    fig.append(img, cap);
+    fig.onclick = () => openLightbox(start + k);
+    grid.append(fig);
+  });
+  document.getElementById("range").textContent = view.length
+    ? "Ảnh " + (start + 1) + "–" + (start + slice.length) + " / " + view.length : "";
+  document.getElementById("pageInfo").textContent = pages > 1 ? "Trang " + (page + 1) + "/" + pages : "";
+  document.getElementById("prevPage").disabled = page === 0;
+  document.getElementById("nextPage").disabled = page >= pages - 1;
+}
+function renderAll(){ renderTabs(); renderGrid(); }
+
+document.getElementById("prevPage").onclick = () => { if (page > 0) { page--; renderGrid(); } };
+document.getElementById("nextPage").onclick = () => { page++; renderGrid(); };
+
+let resizeTimer;
+window.addEventListener("resize", () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => { if (project) renderGrid(); }, 120);
+});
 
 if (!project) {
   document.getElementById("title").textContent = "Không tìm thấy dự án";
+  document.getElementById("tabs").style.display = "none";
+  document.getElementById("subnav").style.display = "none";
+  grid.style.gridTemplateColumns = "1fr"; grid.style.gridTemplateRows = "1fr";
   grid.innerHTML = '<div class="empty">Link preview không đúng hoặc đợt preview đã kết thúc.<br>Vui lòng liên hệ lại để nhận link mới.</div>';
 } else {
+  const total = project.categories.reduce((s, c) => s + c.images.length, 0);
   document.title = project.title + " — Preview";
   document.getElementById("title").textContent = project.title;
   document.getElementById("meta").innerHTML =
     (project.client ? "Khách hàng: <b>" + project.client + "</b><br>" : "") +
-    "Ngày gửi: <b>" + project.date + "</b> · " + project.images.length + " ảnh<br>" +
-    "Link xem đến: <b>" + project.expires + "</b>";
-  document.getElementById("footer").textContent =
-    "Ảnh preview phục vụ duyệt phương án. Bản gốc độ phân giải cao sẽ được bàn giao sau khi chốt phương án.";
-
-  project.images.forEach((item, i) => {
-    const fig = document.createElement("figure");
-    fig.className = "card";
-    const img = document.createElement("img");
-    img.loading = "lazy";
-    img.decoding = "async";
-    img.alt = item.name;
-    img.src = imgUrl(item, THUMB_W);
-    img.onload = () => img.classList.add("loaded");
-    const cap = document.createElement("figcaption");
-    cap.innerHTML = "<span></span><span>" + (i + 1) + "/" + project.images.length + "</span>";
-    cap.firstChild.textContent = item.name;
-    fig.append(img, cap);
-    fig.addEventListener("click", () => openLightbox(i));
-    grid.appendChild(fig);
-  });
+    "Ngày gửi: <b>" + project.date + "</b> · <b>" + total + "</b> ảnh" +
+    (project.expires ? " · xem đến <b>" + project.expires + "</b>" : "");
+  renderAll();
 }
 
 /* ---------- Lightbox 2K ---------- */
@@ -168,35 +256,37 @@ const lb = document.getElementById("lightbox");
 const lbImg = document.getElementById("lbImg");
 const lbLoading = document.getElementById("lbLoading");
 let current = 0;
-
 function show(i){
-  const n = project.images.length;
+  const n = view.length;
   current = (i + n) % n;
-  const item = project.images[current];
-  document.getElementById("lbName").textContent = item.name;
+  const item = view[current];
+  document.getElementById("lbName").textContent =
+    (item.group ? item.group + " · " : "") + item.name.replace(/\.(jpe?g|png|webp)$/i, "");
   document.getElementById("lbCount").textContent = (current + 1) + " / " + n + " · 2K";
-  lbLoading.style.display = "block";
+  lbLoading.style.display = "block"; lbLoading.textContent = "Đang tải ảnh 2K…";
   lbImg.style.opacity = "0.25";
   const pre = new Image();
   pre.onload = () => { lbImg.src = pre.src; lbImg.alt = item.name; lbImg.style.opacity = "1"; lbLoading.style.display = "none"; };
   pre.onerror = () => { lbLoading.textContent = "Không tải được ảnh, thử lại sau."; };
   pre.src = imgUrl(item, LARGE_W);
-  // Tải trước ảnh kế tiếp cho mượt
   const next = new Image();
-  next.src = imgUrl(project.images[(current + 1) % n], LARGE_W);
+  next.src = imgUrl(view[(current + 1) % n], LARGE_W);
 }
-function openLightbox(i){ lb.classList.add("open"); lb.setAttribute("aria-hidden","false"); document.body.style.overflow = "hidden"; show(i); }
-function closeLightbox(){ lb.classList.remove("open"); lb.setAttribute("aria-hidden","true"); document.body.style.overflow = ""; }
-
-document.getElementById("lbClose").addEventListener("click", closeLightbox);
-document.getElementById("lbPrev").addEventListener("click", e => { e.stopPropagation(); show(current - 1); });
-document.getElementById("lbNext").addEventListener("click", e => { e.stopPropagation(); show(current + 1); });
+function openLightbox(i){ lb.classList.add("open"); lb.setAttribute("aria-hidden","false"); show(i); }
+function closeLightbox(){ lb.classList.remove("open"); lb.setAttribute("aria-hidden","true"); }
+document.getElementById("lbClose").onclick = closeLightbox;
+document.getElementById("lbPrev").onclick = e => { e.stopPropagation(); show(current - 1); };
+document.getElementById("lbNext").onclick = e => { e.stopPropagation(); show(current + 1); };
 lb.addEventListener("click", e => { if (e.target === lb || e.target.id === "lbStage") closeLightbox(); });
 document.addEventListener("keydown", e => {
-  if (!lb.classList.contains("open")) return;
-  if (e.key === "Escape") closeLightbox();
-  if (e.key === "ArrowLeft") show(current - 1);
-  if (e.key === "ArrowRight") show(current + 1);
+  if (lb.classList.contains("open")) {
+    if (e.key === "Escape") closeLightbox();
+    if (e.key === "ArrowLeft") show(current - 1);
+    if (e.key === "ArrowRight") show(current + 1);
+  } else if (project) {
+    if (e.key === "ArrowRight" || e.key === "PageDown") { page++; renderGrid(); }
+    if (e.key === "ArrowLeft" || e.key === "PageUp") { if (page > 0) { page--; renderGrid(); } }
+  }
 });
 let touchX = null;
 lb.addEventListener("touchstart", e => { touchX = e.touches[0].clientX; }, { passive: true });
