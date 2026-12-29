@@ -1,0 +1,31 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thư viện vật liệu — Breaktime Lab</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;background:radial-gradient(900px 500px at 20% 0%,rgba(0,229,160,.14),transparent),#04110d;color:#eafff6;padding:28px}
+.wrap{max-width:1100px;margin:auto}h1{font-size:34px;margin:0 0 6px}.sub{color:#8AA5A0;margin-bottom:18px}
+input{width:100%;padding:13px 16px;border-radius:14px;border:1px solid rgba(0,229,160,.35);background:rgba(4,40,32,.65);color:#eafff6;font-size:16px;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.card{background:rgba(6,48,38,.55);border:1px solid rgba(0,229,160,.22);border-radius:18px;padding:16px;backdrop-filter:blur(8px)}
+.card h3{margin:0 0 8px;font-size:17px;color:#1DE9B6}.meta{color:#cfe8de;font-size:14px;line-height:1.5}
+.path{font-family:Consolas,monospace;font-size:12px;color:#8AA5A0;margin-top:10px;word-break:break-all}
+.badge{display:inline-block;margin-top:10px;font-size:12px;padding:3px 9px;border-radius:99px;border:1px solid rgba(0,229,160,.4);color:#1DE9B6}
+.badge.warn{border-color:rgba(255,107,107,.5);color:#FF6B6B}a.back{color:#1DE9B6}
+</style></head><body><div class="wrap">
+<p><a class="back" href="index.html">← Breaktime Lab</a></p><h1>Thư viện vật liệu</h1>
+<div class="sub">2 bộ · 65 ảnh vật liệu · Cập nhật 29/12/2026 · Ảnh gốc lưu tại D:\MUSE\LIBRARY trên máy Quang Anh, trang này là mục lục tra cứu.</div>
+<input id="q" placeholder="Tìm không dấu… (vd: villa, chung cu, gach)">
+<div class="grid" id="grid"><div class="card" data-s="gach op tuong dinh thanh map ron">
+    <h3>Map gạch ốp tường có ron — Dinh Thanh</h3>
+    <div class="meta">Gạch ốp tường · lưu 27/12/2026 · 23 ảnh</div>
+    <div class="path">Material\Gach-op-tuong\2026-12-27_Dinh-Thanh_map-gach-op-tuong-co-ron\</div>
+    <span class="badge ok">Đã đủ</span>
+  </div><div class="card" data-s="tuong son dinh thanh map paint">
+    <h3>Map tường sơn — Dinh Thanh</h3>
+    <div class="meta">Tường sơn · lưu 28/12/2026 · 42 ảnh · ~26,6MB</div>
+    <div class="path">Material\Tuong-son\2026-12-28_Dinh-Thanh_map-tuong-son\</div>
+    <span class="badge">Chờ link ảnh gốc trong comment — hiện là bản Facebook hiển thị</span>
+  </div></div></div>
+<script>
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
+document.getElementById('q').addEventListener('input',e=>{const q=norm(e.target.value);
+document.querySelectorAll('.card').forEach(c=>c.style.display=norm(c.dataset.s+' '+c.textContent).includes(q)?'':'none');});
+</script></body></html>
