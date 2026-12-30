@@ -1,0 +1,58 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thiết kế tham khảo — Breaktime Lab</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;background:radial-gradient(900px 500px at 20% 0%,rgba(0,229,160,.14),transparent),#04110d;color:#eafff6}
+.wrap{max-width:1240px;margin:auto;padding:26px}h1{margin:0 0 6px;font-size:34px}.sub{color:#8AA5A0;margin-bottom:16px}
+input{width:100%;padding:13px 16px;border-radius:14px;border:1px solid rgba(0,229,160,.35);background:rgba(4,40,32,.65);color:#eafff6;font-size:16px;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+.card{position:relative;border-radius:18px;overflow:hidden;cursor:pointer;border:1px solid rgba(0,229,160,.25);aspect-ratio:4/3;background:#06231b}
+.card img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s}.card:hover img{transform:scale(1.04)}
+.cap{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.2);color:#fff;padding:14px 16px;backdrop-filter:blur(2px)}
+.cap b{font-size:18px;display:block;text-shadow:0 1px 4px rgba(0,0,0,.8)}.cap span{font-size:13px;opacity:.92}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.thumbs img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;cursor:pointer;display:block}
+.info{background:rgba(0,0,0,.2);color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:16px 18px;white-space:pre-line;line-height:1.55;margin:14px 0 18px}
+button{background:rgba(6,48,38,.8);color:#1DE9B6;border:1px solid rgba(0,229,160,.4);border-radius:99px;padding:9px 18px;cursor:pointer;font-size:15px}
+#lb{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;z-index:9}
+#lb img{max-width:96vw;max-height:92vh;border-radius:10px}
+#lb .nav{position:absolute;top:50%;transform:translateY(-50%);font-size:26px;padding:10px 18px}
+#prev{left:14px}#next{right:14px}#close{position:absolute;top:14px;right:14px}
+#count{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.2);color:#fff;padding:5px 14px;border-radius:99px}
+a{color:#1DE9B6}.hidden{display:none}
+</style></head><body><div class="wrap">
+<p><a href="index.html">← Breaktime Lab</a></p>
+<div id="home"><h1>Thiết kế tham khảo</h1><div class="sub">1 bộ · 10 ảnh · bấm vào bộ để xem gallery</div>
+<input id="q" placeholder="Tìm không dấu… (vd: villa, chung cu, dia trung hai)">
+<div class="grid" id="grid"></div></div>
+<div id="detail" class="hidden"><button onclick="back()">← Tất cả bộ</button>
+<h1 id="dtitle" style="margin-top:14px"></h1><div class="info" id="dinfo"></div>
+<div class="thumbs" id="thumbs"></div></div></div>
+<div id="lb"><button id="close" onclick="closeLb()">✕</button><button class="nav" id="prev" onclick="step(-1)">‹</button>
+<img id="lbimg"><button class="nav" id="next" onclick="step(1)">›</button><div id="count"></div></div>
+<script>
+const P=[{"slug": "Bo-tri-phong-WC", "title": "10 Phương án bố trí phòng WC — COMEX Academy", "info": "10 phương án bố trí mặt bằng phòng WC để tham khảo thiết kế.
+Nguồn: COMEX Academy, đăng 11/11/2026.", "images": ["01.webp", "02.webp", "03.webp", "04.webp", "05.webp", "06.webp", "07.webp", "08.webp", "09.webp", "10.webp"]}];const img=(p,n)=>`thiet-ke-tham-khao-img/${p.slug}/${n}`;
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
+const grid=document.getElementById('grid');
+P.forEach((p,i)=>{const d=document.createElement('div');d.className='card';d.dataset.s=norm(p.title+' '+p.info);
+d.innerHTML=`<img loading="lazy" src="${img(p,p.cover||p.images[0])}"><div class="cap"><b>${p.title}</b><span>${p.images.length} ảnh</span></div>`;
+d.onclick=()=>open(i);grid.appendChild(d);});
+document.getElementById('q').addEventListener('input',e=>{const q=norm(e.target.value);
+document.querySelectorAll('.card').forEach(c=>c.style.display=c.dataset.s.includes(q)?'':'none');});
+let cur=null,idx=0;
+function open(i){cur=P[i];document.getElementById('home').classList.add('hidden');
+document.getElementById('detail').classList.remove('hidden');
+document.getElementById('dtitle').textContent=cur.title;
+document.getElementById('dinfo').textContent=cur.info||'Chưa có thông tin.';
+const th=document.getElementById('thumbs');th.innerHTML='';
+cur.images.forEach((n,j)=>{const im=document.createElement('img');im.loading='lazy';im.src=img(cur,n);
+im.onclick=()=>show(j);th.appendChild(im);});scrollTo(0,0);}
+function back(){document.getElementById('detail').classList.add('hidden');
+document.getElementById('home').classList.remove('hidden');}
+function show(j){idx=j;document.getElementById('lb').style.display='flex';
+document.getElementById('lbimg').src=img(cur,cur.images[idx]);
+document.getElementById('count').textContent=(idx+1)+' / '+cur.images.length;}
+function step(d){show((idx+d+cur.images.length)%cur.images.length);}
+function closeLb(){document.getElementById('lb').style.display='none';}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLb();
+if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1);});
+</script></body></html>
