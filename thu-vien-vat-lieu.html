@@ -45,9 +45,6 @@ document.getElementById('dinfo').textContent=cur.info||'Chưa có thông tin d�
 const th=document.getElementById('thumbs');th.innerHTML='';
 cur.images.forEach((n,j)=>{const im=document.createElement('img');im.loading='lazy';im.src=img(cur,n);
 im.onclick=()=>show(j);
-im.addEventListener('mouseenter',e=>{const pop=document.getElementById('pop');document.getElementById('popimg').src=orig(cur,n);pop.style.display='block';movePop(e);});
-im.addEventListener('mousemove',movePop);
-im.addEventListener('mouseleave',()=>document.getElementById('pop').style.display='none');
 th.appendChild(im);});scrollTo(0,0);}
 function back(){document.getElementById('detail').classList.add('hidden');
 document.getElementById('home').classList.remove('hidden');}
