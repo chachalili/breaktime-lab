@@ -1,36 +1,58 @@
 <!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Thư viện vật liệu — Breaktime Lab</title><style>
-*{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;background:radial-gradient(900px 500px at 20% 0%,rgba(0,229,160,.14),transparent),#04110d;color:#eafff6;padding:28px}
-.wrap{max-width:1100px;margin:auto}h1{font-size:34px;margin:0 0 6px}.sub{color:#8AA5A0;margin-bottom:18px}
+*{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;background:radial-gradient(900px 500px at 20% 0%,rgba(0,229,160,.14),transparent),#04110d;color:#eafff6}
+.wrap{max-width:1240px;margin:auto;padding:26px}h1{margin:0 0 6px;font-size:34px}.sub{color:#8AA5A0;margin-bottom:16px}
 input{width:100%;padding:13px 16px;border-radius:14px;border:1px solid rgba(0,229,160,.35);background:rgba(4,40,32,.65);color:#eafff6;font-size:16px;margin-bottom:18px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
-.card{background:rgba(6,48,38,.55);border:1px solid rgba(0,229,160,.22);border-radius:18px;padding:16px;backdrop-filter:blur(8px)}
-.card h3{margin:0 0 8px;font-size:17px;color:#1DE9B6}.meta{color:#cfe8de;font-size:14px;line-height:1.5}
-.path{font-family:Consolas,monospace;font-size:12px;color:#8AA5A0;margin-top:10px;word-break:break-all}
-.badge{display:inline-block;margin-top:10px;font-size:12px;padding:3px 9px;border-radius:99px;border:1px solid rgba(0,229,160,.4);color:#1DE9B6}
-.badge.warn{border-color:rgba(255,107,107,.5);color:#FF6B6B}a.back{color:#1DE9B6}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+.card{position:relative;border-radius:18px;overflow:hidden;cursor:pointer;border:1px solid rgba(0,229,160,.25);aspect-ratio:4/3;background:#06231b}
+.card img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s}.card:hover img{transform:scale(1.04)}
+.cap{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.2);color:#fff;padding:14px 16px;backdrop-filter:blur(2px)}
+.cap b{font-size:18px;display:block;text-shadow:0 1px 4px rgba(0,0,0,.8)}.cap span{font-size:13px;opacity:.92}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.thumbs img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;cursor:pointer;display:block}
+.info{background:rgba(0,0,0,.2);color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:16px 18px;white-space:pre-line;line-height:1.55;margin:14px 0 18px}
+button{background:rgba(6,48,38,.8);color:#1DE9B6;border:1px solid rgba(0,229,160,.4);border-radius:99px;padding:9px 18px;cursor:pointer;font-size:15px}
+#lb{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;z-index:9}
+#lb img{max-width:96vw;max-height:92vh;border-radius:10px}
+#lb .nav{position:absolute;top:50%;transform:translateY(-50%);font-size:26px;padding:10px 18px}
+#prev{left:14px}#next{right:14px}#close{position:absolute;top:14px;right:14px}
+#count{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.2);color:#fff;padding:5px 14px;border-radius:99px}
+a{color:#1DE9B6}.hidden{display:none}
 </style></head><body><div class="wrap">
-<p><a class="back" href="index.html">← Breaktime Lab</a></p><h1>Thư viện vật liệu</h1>
-<div class="sub">3 bộ · 85 ảnh vật liệu · Cập nhật 30/12/2026 · Ảnh gốc lưu tại D:\MUSE\LIBRARY trên máy Quang Anh, trang này là mục lục tra cứu.</div>
-<input id="q" placeholder="Tìm không dấu… (vd: villa, chung cu, gach)">
-<div class="grid" id="grid"><div class="card" data-s="gach op tuong dinh thanh map ron">
-    <h3>Map gạch ốp tường có ron — Dinh Thanh</h3>
-    <div class="meta">Gạch ốp tường · lưu 27/12/2026 · 23 ảnh</div>
-    <div class="path">Material\Gach-op-tuong\2026-12-27_Dinh-Thanh_map-gach-op-tuong-co-ron\</div>
-    <span class="badge ok">Đã đủ</span>
-  </div><div class="card" data-s="tuong son dinh thanh map paint">
-    <h3>Map tường sơn — Dinh Thanh</h3>
-    <div class="meta">Tường sơn · lưu 28/12/2026 · 42 ảnh · ~26,6MB</div>
-    <div class="path">Material\Tuong-son\2026-12-28_Dinh-Thanh_map-tuong-son\</div>
-    <span class="badge">Chờ link ảnh gốc trong comment — hiện là bản Facebook hiển thị</span>
-  <div class="card" data-s="da ngoai troi stone texture sketchup models cart nbn archi map">
-    <h3>Map đá ngoài trời — Sketchup Models Cart</h3>
-    <div class="meta">Đá ngoài trời · credit NBN ARCHI · lưu 30/12/2026 · 20 ảnh gốc</div>
-    <div class="path">Material\Da-ngoai-troi\2026-12-29_Sketchup-Models-Cart_map-da-ngoai-troi\</div>
-    <span class="badge ok">Đã đủ</span>
-  </div></div></div>
+<p><a href="index.html">← Breaktime Lab</a></p>
+<div id="home"><h1>Thư viện vật liệu</h1><div class="sub">4 bộ · 121 ảnh · bấm vào bộ để xem gallery · click ảnh để xem bản gốc, chuột phải Save/Copy</div>
+<input id="q" placeholder="Tìm không dấu… (vd: villa, chung cu, dia trung hai)">
+<div class="grid" id="grid"></div></div>
+<div id="detail" class="hidden"><button onclick="back()">← Tất cả bộ</button>
+<h1 id="dtitle" style="margin-top:14px"></h1><div class="info" id="dinfo"></div>
+<div class="thumbs" id="thumbs"></div></div></div>
+<div id="lb"><button id="close" onclick="closeLb()">✕</button><button class="nav" id="prev" onclick="step(-1)">‹</button>
+<img id="lbimg"><button class="nav" id="next" onclick="step(1)">›</button><div id="count"></div><div style="position:absolute;bottom:52px;left:50%;transform:translateX(-50%);display:flex;gap:10px"><a id="dl" href="#" download><button>Tải ảnh gốc</button></a><button onclick="copyImg()">Copy ảnh</button></div></div>
 <script>
+const P=[{"slug": "Gach-op-tuong", "title": "Map gạch ốp tường có ron — Dinh Thanh", "info": "Gạch ốp tường có ron, lưu 27/12/2026.", "images": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23"]}, {"slug": "Tuong-son", "title": "Map tường sơn — Dinh Thanh", "info": "Tường sơn, lưu 28/12/2026. Hiện là bản Facebook hiển thị cao nhất, đang chờ link ảnh gốc trong comment.", "images": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32", "33", "34", "35", "36", "37", "38", "39", "40", "41", "42"]}, {"slug": "Da-ngoai-troi", "title": "Map đá ngoài trời — Sketchup Models Cart", "info": "Đá ngoài trời, credit NBN ARCHI, file gốc, lưu 30/12/2026.", "images": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20"]}, {"slug": "Vua-son-hieu-ung", "title": "Vữa sơn hiệu ứng — Sketchup Models Cart", "info": "Vữa sơn hiệu ứng, credit NBN ARCHI, file gốc, lưu 30/12/2026. Thư mục gốc thiếu ảnh số 5.", "images": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32", "33", "34", "35", "36"]}];const img=(p,n)=>`thu-vien-vat-lieu-img/${p.slug}/${n}.webp`;const orig=(p,n)=>`thu-vien-vat-lieu-img/${p.slug}/${n}.jpg`;
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
+const grid=document.getElementById('grid');
+P.forEach((p,i)=>{const d=document.createElement('div');d.className='card';d.dataset.s=norm(p.title+' '+p.info);
+d.innerHTML=`<img loading="lazy" src="${img(p,p.cover||p.images[0])}"><div class="cap"><b>${p.title}</b><span>${p.images.length} ảnh</span></div>`;
+d.onclick=()=>open(i);grid.appendChild(d);});
 document.getElementById('q').addEventListener('input',e=>{const q=norm(e.target.value);
-document.querySelectorAll('.card').forEach(c=>c.style.display=norm(c.dataset.s+' '+c.textContent).includes(q)?'':'none');});
+document.querySelectorAll('.card').forEach(c=>c.style.display=c.dataset.s.includes(q)?'':'none');});
+let cur=null,idx=0;
+function open(i){cur=P[i];document.getElementById('home').classList.add('hidden');
+document.getElementById('detail').classList.remove('hidden');
+document.getElementById('dtitle').textContent=cur.title;
+document.getElementById('dinfo').textContent=cur.info||'Chưa có thông tin dự án.';
+const th=document.getElementById('thumbs');th.innerHTML='';
+cur.images.forEach((n,j)=>{const im=document.createElement('img');im.loading='lazy';im.src=img(cur,n);
+im.onclick=()=>show(j);th.appendChild(im);});scrollTo(0,0);}
+function back(){document.getElementById('detail').classList.add('hidden');
+document.getElementById('home').classList.remove('hidden');}
+function show(j){idx=j;document.getElementById('lb').style.display='flex';
+document.getElementById('lbimg').src=orig(cur,cur.images[idx]);document.getElementById('dl').href=orig(cur,cur.images[idx]);document.getElementById('dl').download=cur.slug+'-'+cur.images[idx]+'.jpg';
+document.getElementById('count').textContent=(idx+1)+' / '+cur.images.length;}
+function step(d){show((idx+d+cur.images.length)%cur.images.length);}
+async function copyImg(){try{const r=await fetch(orig(cur,cur.images[idx]));const b=await r.blob();const bmp=await createImageBitmap(b);const c=document.createElement('canvas');c.width=bmp.width;c.height=bmp.height;c.getContext('2d').drawImage(bmp,0,0);c.toBlob(async pb=>{await navigator.clipboard.write([new ClipboardItem({'image/png':pb})]);alert('Đã copy ảnh gốc vào clipboard');},'image/png');}catch(e){alert('Không copy được, anh chuột phải vào ảnh chọn Copy image nhé');}}
+function closeLb(){document.getElementById('lb').style.display='none';}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLb();
+if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1);});
 </script></body></html>
